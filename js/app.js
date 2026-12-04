@@ -1,0 +1,233 @@
+/* Меню, работы, комплекты, заявки */
+(function () {
+  "use strict";
+  var C = window.AZIZ, d = document;
+  var $ = function (id) { return d.getElementById(id); };
+  var all = function (q, r) { return Array.prototype.slice.call((r || d).querySelectorAll(q)); };
+  var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function pretty(p) { return "+7 " + p.slice(1, 4) + " " + p.slice(4, 7) + "-" + p.slice(7, 9) + "-" + p.slice(9); }
+
+  /* ---------- телефон из настроек ---------- */
+  all('a[href="tel:+79288779000"]').forEach(function (a) {
+    a.href = "tel:+" + C.phone;
+    if (/^\+7 928/.test(a.textContent.trim())) a.textContent = pretty(C.phone);
+  });
+
+  /* ---------- шапка и меню ---------- */
+  var top = d.querySelector(".top"), nav = $("nav"), burger = d.querySelector(".burger");
+  function onScroll() {
+    top.classList.toggle("on", window.scrollY > 8);
+    var max = d.documentElement.scrollHeight - window.innerHeight;
+    top.style.setProperty("--sp", max > 0 ? Math.min(1, window.scrollY / max) : 0);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  function menu(on) { nav.classList.toggle("on", on); burger.setAttribute("aria-expanded", on); }
+  burger.addEventListener("click", function () { menu(!nav.classList.contains("on")); });
+  nav.addEventListener("click", function (e) { if (e.target.closest("a")) menu(false); });
+  d.addEventListener("click", function (e) { if (!e.target.closest(".top")) menu(false); });
+  d.addEventListener("keydown", function (e) { if (e.key === "Escape") menu(false); });
+
+  /* ---------- открыто или закрыто, время московское ---------- */
+  function state() {
+    var now = new Date(Date.now() + 3 * 3600e3), day = now.getUTCDay(), h = now.getUTCHours() + now.getUTCMinutes() / 60;
+    all("[data-open]").forEach(function (el) {
+      var w = C.hours[el.dataset.open]; if (!w) return;
+      var today = w.days.indexOf(day) >= 0, txt, yes = false;
+      if (today && h >= w.from && h < w.to) { yes = true; txt = "Открыто до " + w.to + ":00"; }
+      else if (today && h < w.from) txt = "Откроемся в " + w.from + ":00";
+      else {
+        var next = 1; while (next < 7 && w.days.indexOf((day + next) % 7) < 0) next++;
+        txt = (next === 1 ? "Откроемся завтра в " : "Откроемся в понедельник в ") + w.from + ":00";
+      }
+      el.textContent = txt; el.classList.toggle("yes", yes);
+    });
+  }
+  state(); setInterval(state, 60000);
+
+  /* ---------- фильтр работ ---------- */
+  var chips = all(".chips button"), works = all(".work");
+  function filter(f) {
+    $("grid").dataset.f = f;
+    chips.forEach(function (b) {
+      var on = b.dataset.f === f;
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+    });
+    works.forEach(function (w) { w.hidden = f !== "all" && w.dataset.cat.split(" ").indexOf(f) < 0; });
+  }
+  chips.forEach(function (b) { b.addEventListener("click", function () { filter(b.dataset.f); }); });
+  all("[data-go]").forEach(function (a) { a.addEventListener("click", function () { filter(a.dataset.go); }); });
+
+  /* ---------- окна ---------- */
+  var opener = null;
+  function open(dlg) { opener = d.activeElement; dlg.showModal(); d.body.classList.add("lock"); }
+  all("dialog").forEach(function (g) {
+    g.addEventListener("click", function (e) { if (e.target === g || e.target.closest("[data-close]")) g.close(); });
+    g.addEventListener("close", function () {
+      if (!d.querySelector("dialog[open]")) { d.body.classList.remove("lock"); if (opener && opener.focus) opener.focus({ preventScroll: true }); }
+    });
+  });
+
+  /* ---------- просмотр фото ---------- */
+  var lb = $("lb"), img = $("lb-img"), cur = { list: [], i: 0, title: "" };
+  function src(key, i, w) { return "img/" + (/^salon/.test(key) ? key : key + "-" + (i + 1)) + "-" + w + ".webp"; }
+  function pic(key, i, w) { var p = src(key, i, w); return (window.AZIZ_IMG && window.AZIZ_IMG[p]) || p; }
+  function paint() {
+    var it = cur.list[cur.i], big = window.innerWidth * (window.devicePixelRatio || 1) > 900 ? 1200 : 800;
+    img.src = pic(it.key, it.i, big);
+    img.alt = cur.title + ", фото " + (cur.i + 1);
+    $("lb-t").textContent = cur.title;
+    $("lb-n").textContent = cur.list.length > 1 ? (cur.i + 1) + " из " + cur.list.length : "";
+    var nx = cur.list[(cur.i + 1) % cur.list.length];
+    if (nx !== it) new Image().src = pic(nx.key, nx.i, big);
+  }
+  function step(n) { cur.i = (cur.i + n + cur.list.length) % cur.list.length; paint(); }
+  works.forEach(function (w) {
+    w.querySelector(".shot").addEventListener("click", function () {
+      cur.list = []; cur.i = 0; cur.title = w.querySelector("h3").textContent;
+      for (var i = 0; i < +w.dataset.n; i++) cur.list.push({ key: w.dataset.set, i: i });
+      lb.classList.toggle("one", cur.list.length < 2);
+      paint(); open(lb);
+    });
+  });
+  all("[data-step]", lb).forEach(function (b) { b.addEventListener("click", function () { step(+b.dataset.step); }); });
+  lb.addEventListener("keydown", function (e) {
+    if (cur.list.length < 2) return;
+    if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
+  });
+  var sx = null;
+  img.addEventListener("touchstart", function (e) { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  img.addEventListener("touchend", function (e) {
+    if (sx === null || cur.list.length < 2) return;
+    var dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+  });
+  $("lb-ask").addEventListener("click", function () {
+    var t = cur.title; lb.close(); request("Понравилась работа: «" + t + "».\nХочу похожую.");
+  });
+
+  /* ---------- комплект стол и стулья ---------- */
+  var qty = 6;
+  function radios(box, name, list) {
+    $(box).insertAdjacentHTML("beforeend", list.map(function (x, i) {
+      return '<label><input type="radio" name="' + name + '" value="' + x.id + '"' + (i ? "" : " checked") + '><span></span><b></b></label>';
+    }).join(""));
+    all("label", $(box)).forEach(function (l, i) {
+      var p = list[i].name.split(", "), sp = l.querySelector("span"); sp.textContent = p.shift();
+      if (p.length) { var sm = d.createElement("small"); sm.textContent = p.join(", "); sp.appendChild(sm); }
+      l.querySelector("b").textContent = fmt(list[i].price) + "\u00a0₽";
+    });
+  }
+  radios("set-table", "tb", C.tables); radios("set-chair", "ch", C.chairs);
+  function pick(list, name) {
+    var v = $("set").querySelector('input[name="' + name + '"]:checked');
+    return list.filter(function (x) { return v && x.id === v.value; })[0] || list[0];
+  }
+  function total() {
+    var t = pick(C.tables, "tb"), c = pick(C.chairs, "ch"), sum = t.price + c.price * qty;
+    $("qty").textContent = qty; $("set-sum").textContent = fmt(sum) + "\u00a0₽";
+    return { t: t, c: c, sum: sum };
+  }
+  $("set").addEventListener("change", total);
+  $("set").addEventListener("submit", function (e) { e.preventDefault(); });
+  all("[data-q]").forEach(function (b) {
+    b.addEventListener("click", function () { qty = Math.min(20, Math.max(0, qty + +b.dataset.q)); total(); });
+  });
+  total();
+  all("[data-rate]").forEach(function (el) {
+    el.textContent = C.showPrices ? "от " + fmt(C.rates[el.dataset.rate]) + "\u00a0₽ за метр" : "цену считаем под ваш размер";
+  });
+
+  /* ---------- заявка ---------- */
+  var dlg = $("dlg"), body = "";
+  function request(text) {
+    body = text; $("req-sum").textContent = text; links();
+    open(dlg);
+  }
+  function full() {
+    var name = $("f-name").value.trim(), city = $("f-city").value.trim(), msg = $("f-msg").value.trim();
+    var t = "Здравствуйте! Пишу с сайта Aziz.\n\n" + body;
+    if (msg) t += "\n\nПожелания: " + msg;
+    if (city) t += "\nГород: " + city;
+    if (name) t += "\nМеня зовут " + name + ".";
+    return t;
+  }
+  /* сайт открыт внутри чужой страницы (например, для показа): там работает только обычная ссылка */
+  var framed = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+  function wa(text) {
+    return (mobile && !framed ? "whatsapp://send?phone=" + C.whatsapp + "&text=" : "https://wa.me/" + C.whatsapp + "?text=") + encodeURIComponent(text);
+  }
+  function links() {
+    var t = encodeURIComponent(full()), ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    $("alt-sms").href = "sms:+" + C.phone + (ios ? "&" : "?") + "body=" + t;
+    $("alt-sms").hidden = !mobile;
+    if (C.telegram) { $("alt-tg").href = "https://t.me/" + C.telegram + "?text=" + t; $("alt-tg").hidden = false; }
+    if (C.max) { $("alt-max").href = C.max; $("alt-max").hidden = false; }
+  }
+  $("req").addEventListener("input", links);
+  function go(text) {
+    if (framed) {
+      var a = d.createElement("a");
+      a.href = wa(text); a.target = "_blank"; a.rel = "noopener";
+      d.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    if (mobile) location.href = wa(text);
+    else window.open(wa(text), "_blank", "noopener");
+  }
+  $("req").addEventListener("submit", function (e) {
+    e.preventDefault(); go(full());
+    toast("Открываем WhatsApp. Нажмите там «Отправить».");
+  });
+  $("alt-copy").addEventListener("click", function () {
+    var t = full();
+    var ok = function () { toast("Текст скопирован. Вставьте его в любой чат с салоном."); };
+    var old = function () {
+      var a = d.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; dlg.appendChild(a);
+      a.select(); try { d.execCommand("copy"); ok(); } catch (er) { toast("Не получилось скопировать. Позвоните нам."); } a.remove();
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, old); else old();
+  });
+  d.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-request]");
+    if (b) {
+      var k = b.dataset.request;
+      if (k === "project") request(window.AzizBuilder.text());
+      else if (k === "set") {
+        var r = total();
+        request("Хочу комплект:\n• " + r.t.name + ", " + fmt(r.t.price) + "\u00a0₽" +
+          (qty ? "\n• " + r.c.name + ", " + qty + " шт. по " + fmt(r.c.price) + "\u00a0₽" : "") + "\nИтого: " + fmt(r.sum) + "\u00a0₽");
+      }
+      else if (k === "item") request("Интересует: " + b.dataset.item + ".\nПодскажите цену и наличие.");
+      else request("Понравилась работа: «" + b.dataset.item + "».\nХочу похожую.");
+      return;
+    }
+    var w = e.target.closest("[data-wa]");
+    if (w) {
+      var hello = w.dataset.wa || "Здравствуйте! Пишу с сайта Aziz.";
+      if (framed) { w.href = wa(hello); w.target = "_blank"; w.rel = "noopener"; return; }
+      e.preventDefault(); go(hello);
+    }
+  });
+
+  /* ---------- сообщение внизу ---------- */
+  var tt;
+  function toast(t) {
+    var el = $("toast"), host = d.querySelector("dialog[open]") || d.body;
+    host.appendChild(el); el.textContent = t; void el.offsetWidth; el.classList.add("on");
+    clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("on"); }, 4500);
+  }
+
+  window.AzizApp = { request: request, toast: toast, fmt: fmt };
+
+  /* ---------- карта грузится, только когда до неё дошли ---------- */
+  var fr = d.querySelector("iframe[data-src]");
+  if (fr) {
+    var load = function () { fr.src = fr.dataset.src; };
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { load(); io.disconnect(); } }, { rootMargin: "300px" });
+      io.observe(fr);
+    } else load();
+  }
+})();
