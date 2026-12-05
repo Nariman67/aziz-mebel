@@ -11,30 +11,42 @@
   function work(key) { return d.querySelector('.work[data-set="' + key + '"]'); }
 
   /* ---------- избранное ---------- */
-  var fav = store("aziz-fav") || [], bar = $("favbar");
+  /* общее для всех страниц: хранится как [{k: имя, t: название}] */
+  var bar = $("favbar"), CAT = window.AZIZ_CATALOG;
+  function name(k) {
+    var w = work(k); if (w) return title(w);
+    var it = CAT && CAT.items.filter(function (x) { return x.id === k; })[0];
+    return it ? it.name : "";
+  }
+  var fav = (store("aziz-fav") || []).map(function (x) {
+    return typeof x === "string" ? { k: x, t: name(x) } : x;
+  }).filter(function (x) { return x && x.k && x.t; });
+  function idx(k) { for (var i = 0; i < fav.length; i++) if (fav[i].k === k) return i; return -1; }
   function favPaint() {
-    fav = fav.filter(function (k) { return work(k); });
-    all(".fav").forEach(function (b) { b.setAttribute("aria-pressed", fav.indexOf(b.dataset.k) >= 0); });
-    bar.hidden = !fav.length;
-    $("favn").textContent = "Избранное: " + fav.length;
+    all("[data-fav]").forEach(function (b) { b.setAttribute("aria-pressed", idx(b.dataset.fav) >= 0); });
+    if (bar) { bar.hidden = !fav.length; $("favn").textContent = "Избранное: " + fav.length; }
     store("aziz-fav", fav);
   }
   all(".work").forEach(function (w) {
     var b = d.createElement("button");
-    b.type = "button"; b.className = "fav"; b.dataset.k = w.dataset.set;
+    b.type = "button"; b.className = "fav"; b.dataset.fav = w.dataset.set; b.dataset.t = title(w);
     b.setAttribute("aria-label", "В избранное: " + title(w));
     b.innerHTML = '<svg aria-hidden="true"><use href="#i-heart"/></svg>';
-    b.addEventListener("click", function () {
-      var i = fav.indexOf(b.dataset.k);
-      if (i >= 0) fav.splice(i, 1); else { fav.push(b.dataset.k); A.toast("Сохранили в избранное. Оно останется, когда вернётесь."); }
-      b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
-      favPaint();
-    });
     w.appendChild(b);
   });
-  bar.addEventListener("click", function () {
-    A.request("Мне понравились работы:\n" + fav.map(function (k) { return "• " + title(work(k)); }).join("\n") + "\nХочу похожую. Подскажите цену.");
+  d.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-fav]");
+    if (!b || !b.dataset.fav) return;
+    var i = idx(b.dataset.fav);
+    if (i >= 0) fav.splice(i, 1);
+    else { fav.push({ k: b.dataset.fav, t: b.dataset.t || name(b.dataset.fav) }); A.toast("Сохранили в избранное. Оно останется, когда вернётесь."); }
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    favPaint();
   });
+  if (bar) bar.addEventListener("click", function () {
+    A.request("Мне понравилось:\n" + fav.map(function (x) { return "• " + x.t; }).join("\n") + "\nПодскажите цену.");
+  });
+  window.AzizFav = { paint: favPaint };
   favPaint();
 
   /* ---------- совет на сегодня ---------- */
@@ -143,7 +155,7 @@
 
   /* ---------- блоки плавно появляются ---------- */
   if (!calm && window.IntersectionObserver) {
-    var els = all(".sec .head, .grid .work, .item, .set, .mat li, .steps ol li, .steps-b > *, .rev blockquote, .qa details, .cph, .place, .quiz-in > *, .tip");
+    var els = all(".sec .head, .grid .work, .item, .set, .mat li, .steps ol li, .steps-b > *, .rev blockquote, .qa details, .cph, .place, .quiz-in > *, .tip, .card, .walkad-in > *, .wk-pts li, .wk-cta > *");
     var io = new IntersectionObserver(function (en) {
       en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });

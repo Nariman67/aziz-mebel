@@ -1,0 +1,201 @@
+/* Каталог: разделы, карточки, окно товара с фото */
+(function () {
+  "use strict";
+  var d = document, A = window.AzizApp, CAT = window.AZIZ_CATALOG, C = window.AZIZ || {};
+  var pv = d.getElementById("pv");
+  if (!A || !CAT || !pv) return;
+  var $ = function (id) { return d.getElementById(id); };
+  var all = function (q, r) { return Array.prototype.slice.call((r || d).querySelectorAll(q)); };
+  var ST = { salon: "Образец в салоне", stock: "В наличии", order: "На заказ" };
+  var byId = {};
+  CAT.items.forEach(function (it) { byId[it.id] = it; });
+  var secs = CAT.sections.filter(function (s) { return CAT.items.some(function (it) { return it.sec === s.id; }); });
+  var secOf = {};
+  CAT.sections.forEach(function (s) { secOf[s.id] = s; });
+
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function pic(p, w) { var s = "img/" + p + "-" + w + ".webp"; return (window.AZIZ_IMG && window.AZIZ_IMG[s]) || s; }
+  function big() { return window.innerWidth * (window.devicePixelRatio || 1) > 900 ? 1200 : 800; }
+  function price(it) {
+    if (it.price) return A.fmt(it.price) + " ₽";
+    if (it.rate && C.showPrices && C.rates && C.rates[it.rate]) return "от " + A.fmt(C.rates[it.rate]) + " ₽ за метр";
+    if (it.rate) return "Цена под ваш размер";
+    return "Цена по запросу";
+  }
+  function items(sec) { return CAT.items.filter(function (it) { return it.sec === sec; }); }
+  /* нет маленькой или большой картинки: берём среднюю */
+  d.addEventListener("error", function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== "IMG" || im.dataset.fb || !/-(480|1200)\.webp/.test(im.src)) return;
+    im.dataset.fb = "1"; im.removeAttribute("srcset");
+    im.src = im.src.replace(/-(480|1200)\.webp/, "-800.webp");
+  }, true);
+
+  function card(it, i) {
+    var p = it.photos[0], n = it.photos.length;
+    return '<article class="card" style="--i:' + i + '">' +
+      '<a class="card-a" href="#p-' + esc(it.id) + '" data-pid="' + esc(it.id) + '">' +
+      '<span class="card-im"><img src="' + pic(p, 480) + '" srcset="' + pic(p, 480) + ' 480w, ' + pic(p, 800) + ' 800w" ' +
+      'sizes="(max-width:760px) 46vw, (max-width:1180px) 31vw, 330px" width="600" height="800" loading="lazy" alt="' + esc(it.name) + '"' +
+      (it.pos ? ' style="object-position:' + esc(it.pos) + '"' : "") + '>' +
+      (n > 1 ? '<span class="card-n">' + n + " фото</span>" : "") + "</span>" +
+      '<span class="card-s ' + esc(it.status) + '">' + (ST[it.status] || "") + "</span>" +
+      "<h3>" + esc(it.name) + "</h3>" +
+      '<span class="card-p">' + price(it) + "</span></a>" +
+      '<button class="fav" type="button" data-fav="' + esc(it.id) + '" data-t="' + esc(it.name) + '" aria-pressed="false" aria-label="В избранное: ' + esc(it.name) + '">' +
+      '<svg aria-hidden="true"><use href="#i-heart"/></svg></button></article>';
+  }
+
+  /* ---------- страница каталога ---------- */
+  var box = $("cat"), tabs = $("tabs"), cur = "";
+  if (box) {
+    var total = 0;
+    box.innerHTML = secs.map(function (s) {
+      var list = items(s.id); total += list.length;
+      return '<section class="csec" id="' + s.id + '" aria-labelledby="h-' + s.id + '">' +
+        '<div class="csec-h"><h2 id="h-' + s.id + '">' + esc(s.name) + "</h2><span>" + list.length + "</span>" +
+        (s.link ? '<a class="lnk" href="' + esc(s.link[1]) + '">' + esc(s.link[0]) + "</a>" : "") + "</div>" +
+        '<div class="cards">' + list.map(card).join("") + "</div></section>";
+    }).join("");
+    tabs.innerHTML = '<a href="catalog.html" data-sec="">Все <i>' + total + "</i></a>" + secs.map(function (s) {
+      return '<a href="#' + s.id + '" data-sec="' + s.id + '">' + esc(s.name) + " <i>" + items(s.id).length + "</i></a>";
+    }).join("");
+  }
+  function show(sec, user) {
+    if (!box) return;
+    if (sec && !secOf[sec]) sec = "";
+    if (sec && !items(sec).length) sec = "";
+    cur = sec;
+    all(".csec", box).forEach(function (s) {
+      var on = !sec || s.id === sec;
+      s.hidden = !on;
+      if (on && user) {
+        var c = s.querySelector(".cards");
+        all(".rv", c).forEach(function (el) { el.classList.remove("rv", "in"); });
+        c.classList.remove("swap"); void c.offsetWidth; c.classList.add("swap");
+      }
+    });
+    all("a", tabs).forEach(function (a) {
+      var on = a.dataset.sec === sec;
+      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      if (on && user && tabs.scrollWidth > tabs.clientWidth) {
+        var r = a.getBoundingClientRect(), t = tabs.getBoundingClientRect();
+        tabs.scrollBy({ left: r.left + r.width / 2 - (t.left + t.width / 2), behavior: "smooth" });
+      }
+    });
+    if (user) {
+      var y = box.getBoundingClientRect().top + window.scrollY - tabs.parentNode.offsetHeight - (d.querySelector(".top").offsetHeight || 0) - 8;
+      if (window.scrollY > y) window.scrollTo({ top: y });
+    }
+  }
+  if (tabs) tabs.addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-sec]"); if (!a) return;
+    e.preventDefault();
+    show(a.dataset.sec, true);
+    history.replaceState(null, "", a.dataset.sec ? "#" + a.dataset.sec : location.pathname + location.search);
+  });
+
+  /* ---------- окно товара ---------- */
+  var track = $("pv-track"), it = null, pushed = false, byPop = false;
+  function count() {
+    var n = it ? it.photos.length : 0, i = track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0;
+    $("pv-n").textContent = (i + 1) + " из " + n;
+    pv.querySelector('[data-pv="-1"]').disabled = i <= 0;
+    pv.querySelector('[data-pv="1"]').disabled = i >= n - 1;
+  }
+  function fill(x) {
+    it = x;
+    var w = big();
+    track.innerHTML = x.photos.map(function (p, i) {
+      return '<img src="' + pic(p, w) + '" alt="' + esc(x.name) + ", фото " + (i + 1) + '"' + (i > 1 ? ' loading="lazy"' : "") + ">";
+    }).join("");
+    track.scrollLeft = 0;
+    pv.classList.toggle("one", x.photos.length < 2);
+    $("pv-s").textContent = ST[x.status] || ""; $("pv-s").className = "pv-s card-s " + (x.status || "");
+    $("pv-h").textContent = x.name;
+    $("pv-z").textContent = x.size || ""; $("pv-z").hidden = !x.size;
+    $("pv-t").textContent = x.text || ""; $("pv-t").hidden = !x.text;
+    $("pv-p").textContent = price(x);
+    $("pv-o").hidden = x.status !== "order" && !x.rate;
+    var f = $("pv-fav"); f.dataset.fav = x.id; f.dataset.t = x.name;
+    if (window.AzizFav) window.AzizFav.paint();
+    var more = items(x.sec).filter(function (y) { return y !== x; }).slice(0, 3), m = $("pv-more");
+    m.hidden = !more.length;
+    if (more.length) {
+      m.querySelector("h3").textContent = "Ещё: " + ((secOf[x.sec] || {}).name || "").toLowerCase();
+      m.querySelector("div").innerHTML = more.map(function (y) {
+        return '<button type="button" data-pid="' + esc(y.id) + '"><img src="' + pic(y.photos[0], 480) + '" alt="" loading="lazy"' +
+          (y.pos ? ' style="object-position:' + esc(y.pos) + '"' : "") + "><span>" + esc(y.name) + "</span></button>";
+      }).join("");
+    }
+    pv.querySelector(".pv-i").scrollTop = 0;
+    if (pv.scrollTop) pv.scrollTop = 0;
+    pv.classList.remove("in"); void pv.offsetWidth; pv.classList.add("in");
+    count();
+  }
+  function open(id, how) {
+    var x = byId[id]; if (!x) return false;
+    fill(x);
+    if (how === "push") { history.pushState({ pv: id }, "", "#p-" + id); pushed = true; }
+    else if (how === "replace") history.replaceState(history.state, "", "#p-" + id);
+    if (!pv.open) A.show(pv);
+    return true;
+  }
+  pv.addEventListener("close", function () {
+    if (byPop) { byPop = false; return; }
+    if (/^#p-/.test(location.hash)) {
+      if (pushed) { pushed = false; history.back(); }
+      else history.replaceState(null, "", location.pathname + location.search + (cur ? "#" + cur : ""));
+    }
+  });
+  window.addEventListener("popstate", function () {
+    var m = location.hash.match(/^#p-(.+)$/);
+    if (m && byId[m[1]]) { open(m[1], "none"); return; }
+    if (pv.open) { byPop = true; pushed = false; pv.close(); }
+    if (box) show(location.hash.slice(1), false);
+  });
+  d.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-pid]");
+    if (!a || !byId[a.dataset.pid]) return;
+    e.preventDefault();
+    open(a.dataset.pid, pv.open ? "replace" : "push");
+  });
+  track.addEventListener("scroll", count, { passive: true });
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function go(n) {
+    if (!it) return;
+    var w = track.clientWidth, from = track.scrollLeft;
+    var to = Math.max(0, Math.min(it.photos.length - 1, Math.round(from / w) + n)) * w;
+    if (Math.abs(to - from) < 2) return;
+    track.scrollTo({ left: to, behavior: calm ? "auto" : "smooth" });
+    /* если браузер не прокрутил плавно, переключаем сразу */
+    setTimeout(function () { if (Math.abs(track.scrollLeft - from) < 2) { track.scrollLeft = to; count(); } }, 450);
+  }
+  all("[data-pv]", pv).forEach(function (b) { b.addEventListener("click", function () { go(+b.dataset.pv); }); });
+  pv.addEventListener("keydown", function (e) {
+    if (e.target.closest("input,textarea")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+  });
+  window.addEventListener("resize", function () {
+    if (!pv.open || !it) return;
+    var i = Math.round(track.scrollLeft / (track.clientWidth || 1));
+    track.scrollLeft = i * track.clientWidth;
+  });
+  $("pv-ask").addEventListener("click", function () {
+    var x = it, t = "Интересует из каталога: «" + x.name + "»" + (x.size ? ", " + x.size : "") + ".";
+    if (x.price) t += "\nЦена на сайте: " + A.fmt(x.price) + " ₽. Есть в наличии?";
+    else if (x.rate || x.status === "order") t += "\nХочу похожую. Подскажите цену под мой размер.";
+    else t += "\nПодскажите цену и наличие.";
+    A.request(t);
+  });
+
+  /* ---------- открыть раздел или товар по ссылке ---------- */
+  var h = location.hash.slice(1), pm = h.match(/^p-(.+)$/);
+  if (pm && byId[pm[1]]) { show("", false); open(pm[1], "none"); }
+  else show(h, false);
+
+  window.AzizCatalog = { open: function (id) { return open(id, pv.open ? "replace" : "push"); }, item: function (id) { return byId[id]; }, pic: pic };
+})();

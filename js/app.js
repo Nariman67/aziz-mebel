@@ -49,6 +49,7 @@
   /* ---------- фильтр работ ---------- */
   var chips = all(".chips button"), works = all(".work");
   function filter(f) {
+    if (!$("grid")) return;
     $("grid").dataset.f = f;
     chips.forEach(function (b) {
       var on = b.dataset.f === f;
@@ -83,6 +84,7 @@
     if (nx !== it) new Image().src = pic(nx.key, nx.i, big);
   }
   function step(n) { cur.i = (cur.i + n + cur.list.length) % cur.list.length; paint(); }
+  if (lb) {
   works.forEach(function (w) {
     w.querySelector(".shot").addEventListener("click", function () {
       cur.list = []; cur.i = 0; cur.title = w.querySelector("h3").textContent;
@@ -106,9 +108,10 @@
   $("lb-ask").addEventListener("click", function () {
     var t = cur.title; lb.close(); request("Понравилась работа: «" + t + "».\nХочу похожую.");
   });
+  }
 
   /* ---------- комплект стол и стулья ---------- */
-  var qty = 6;
+  var qty = 6, hasSet = !!$("set");
   function radios(box, name, list) {
     $(box).insertAdjacentHTML("beforeend", list.map(function (x, i) {
       return '<label><input type="radio" name="' + name + '" value="' + x.id + '"' + (i ? "" : " checked") + '><span></span><b></b></label>';
@@ -119,7 +122,6 @@
       l.querySelector("b").textContent = fmt(list[i].price) + "\u00a0₽";
     });
   }
-  radios("set-table", "tb", C.tables); radios("set-chair", "ch", C.chairs);
   function pick(list, name) {
     var v = $("set").querySelector('input[name="' + name + '"]:checked');
     return list.filter(function (x) { return v && x.id === v.value; })[0] || list[0];
@@ -129,12 +131,15 @@
     $("qty").textContent = qty; $("set-sum").textContent = fmt(sum) + "\u00a0₽";
     return { t: t, c: c, sum: sum };
   }
-  $("set").addEventListener("change", total);
-  $("set").addEventListener("submit", function (e) { e.preventDefault(); });
-  all("[data-q]").forEach(function (b) {
-    b.addEventListener("click", function () { qty = Math.min(20, Math.max(0, qty + +b.dataset.q)); total(); });
-  });
-  total();
+  if (hasSet) {
+    radios("set-table", "tb", C.tables); radios("set-chair", "ch", C.chairs);
+    $("set").addEventListener("change", total);
+    $("set").addEventListener("submit", function (e) { e.preventDefault(); });
+    all("[data-q]").forEach(function (b) {
+      b.addEventListener("click", function () { qty = Math.min(20, Math.max(0, qty + +b.dataset.q)); total(); });
+    });
+    total();
+  }
   all("[data-rate]").forEach(function (el) {
     el.textContent = C.showPrices ? "от " + fmt(C.rates[el.dataset.rate]) + "\u00a0₽ за метр" : "цену считаем под ваш размер";
   });
@@ -219,7 +224,7 @@
     clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("on"); }, 4500);
   }
 
-  window.AzizApp = { request: request, toast: toast, fmt: fmt };
+  window.AzizApp = { request: request, toast: toast, fmt: fmt, show: open };
 
   /* ---------- карта грузится, только когда до неё дошли ---------- */
   var fr = d.querySelector("iframe[data-src]");
