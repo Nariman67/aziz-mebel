@@ -719,3 +719,53 @@ html.wk-lock,html.wk-lock body{overflow:hidden}
 .wk-vid h2{font-size:clamp(26px,2.800vw,38px)}
 .wk-vid p{margin-top:8px;color:var(--mute)}
 .wk-video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin-top:clamp(16px,2vw,24px);background:#16141f;border-radius:var(--r);object-fit:cover}
+/* ===== 3D: от чертежа до кухни (js/kitchen3d.js) ===== */
+.k3{position:relative;margin-top:clamp(24px,4vw,56px)}
+.k3-pin{position:relative;overflow:hidden}
+.k3-c,.k3-big,.k3-skip,.k3-bar{display:none}
+.k3-ui{padding-top:clamp(20px,3vw,40px);padding-bottom:clamp(20px,3vw,40px)}
+.k3-kick{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.16em;color:var(--mute);margin:0 0 18px}
+.k3-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px 28px}
+.k3-steps span{display:block;font-size:14px;font-weight:600;letter-spacing:.12em;color:var(--red)}
+.k3-steps h3{margin:6px 0 8px;font-size:clamp(24px,2.4vw,30px);line-height:1.1;letter-spacing:-.01em}
+.k3-steps p{margin:0;color:var(--mute)}
+.k3-fin .btn{margin-top:14px}
+/* когда 3D запустилось */
+.k3.on{height:540vh}
+.k3.on .k3-pin{position:sticky;top:0;height:100vh;height:100svh}
+.k3.on .k3-pin::before{content:"";position:absolute;inset:0;background:radial-gradient(110% 85% at 68% 38%,#2b2552 0%,#15122c 55%,#0b0917 100%);opacity:var(--n,0);pointer-events:none}
+.k3.on .k3-c{display:block;position:absolute;inset:0;width:100%;height:100%}
+.k3.on .k3-big{display:block;position:absolute;left:0;top:83%;white-space:nowrap;font-size:clamp(96px,16vw,280px);font-weight:700;letter-spacing:-.045em;line-height:1;color:rgba(23,21,47,.05);transform:translate(calc(6vw - var(--p,0) * 70%),-50%);pointer-events:none;will-change:transform}
+.k3.on.night .k3-big{color:rgba(255,226,186,.045)}
+.k3.on .k3-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding-top:calc(var(--toph,72px) + 3vh);padding-bottom:7vh;pointer-events:none;z-index:1}
+.k3.on .k3-kick,.k3.on .k3-steps,.k3.on .k3-bar{max-width:430px}
+.k3.on .k3-steps{display:block;position:relative;min-height:240px}
+.k3.on .k3-steps li{position:absolute;left:0;right:0;top:0;opacity:0;visibility:hidden;transform:translateY(34px);transition:opacity .22s,transform .5s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
+.k3.on .k3-steps li.was{transform:translateY(-34px)}
+.k3.on .k3-steps li.cur{opacity:1;visibility:visible;transform:none;transition:opacity .55s .2s,transform .8s .2s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.k3.on .k3-steps h3{font-size:clamp(40px,4.6vw,68px);line-height:1;letter-spacing:-.03em;margin:10px 0 16px}
+.k3.on .k3-steps p{font-size:18px;max-width:22em}
+.k3.on .k3-fin h3{font-size:clamp(34px,3.6vw,52px)}
+.k3.on .k3-fin .btn{pointer-events:auto}
+.k3.on .k3-bar{display:flex;gap:6px;margin-top:28px;width:min(260px,60%)}
+.k3-bar i{flex:1;height:3px;border-radius:2px;background:rgba(23,21,47,.14);position:relative;overflow:hidden}
+.k3-bar i::after{content:"";position:absolute;inset:0;background:var(--red);transform:scaleX(var(--f,0));transform-origin:0 0}
+.k3.on .k3-skip{display:block;position:absolute;z-index:2;right:var(--x);bottom:22px;padding:8px 2px;font-size:15px;color:var(--mute);text-decoration:underline;text-underline-offset:4px}
+.k3.on.night .k3-ui,.k3.on.night .k3-steps h3{color:#fff}
+.k3.on.night .k3-kick,.k3.on.night .k3-steps p,.k3.on.night .k3-skip{color:rgba(255,240,222,.72)}
+.k3.on.night .k3-bar i{background:rgba(255,255,255,.18)}
+.k3.on .k3-kick,.k3.on .k3-steps p,.k3.on .k3-skip,.k3.on .k3-steps h3{transition:color .6s}
+@media(max-width:760px){
+  .k3.on{height:460vh}
+  .k3.on .k3-ui{justify-content:flex-end;padding-bottom:calc(138px + env(safe-area-inset-bottom))}
+  .k3.on .k3-ui::before{content:"";position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(to top,var(--stone) 38%,rgba(243,234,221,0));z-index:-1;transition:opacity .6s}
+  .k3.on.night .k3-ui::before{background:linear-gradient(to top,#0d0b1b 38%,rgba(13,11,27,0))}
+  .k3.on .k3-kick{margin-bottom:10px;font-size:12px}
+  .k3.on .k3-steps{min-height:170px}
+  .k3.on .k3-steps h3{font-size:40px;margin:6px 0 10px}
+  .k3.on .k3-steps p{font-size:16px}
+  .k3.on .k3-fin h3{font-size:32px}
+  .k3.on .k3-bar{margin-top:18px}
+  .k3.on .k3-skip{top:calc(var(--toph,64px) + 10px);bottom:auto;font-size:14px}
+  .k3.on .k3-big{top:34%;font-size:34vw}
+}
