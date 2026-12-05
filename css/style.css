@@ -574,6 +574,19 @@ body.lock{overflow:hidden}
 .pv.in .pv-i>:nth-child(2){animation-delay:.04s}.pv.in .pv-i>:nth-child(3){animation-delay:.08s}.pv.in .pv-i>:nth-child(4){animation-delay:.12s}
 .pv.in .pv-i>:nth-child(5){animation-delay:.16s}.pv.in .pv-i>:nth-child(6){animation-delay:.2s}.pv.in .pv-i>:nth-child(n+7){animation-delay:.24s}
 .pv.in .pv-track img{animation:fadein .5s both}
+/* «покрутить» */
+.card-n.spin-b{display:flex;align-items:center;gap:6px;left:10px;right:auto;background:rgba(23,21,47,.82);color:#fff}
+.rot{width:18px;height:18px;flex:none}
+.pv-g.studio{background:#EFE4D5}
+.spin{position:relative;flex:0 0 100%;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.spin.grab{cursor:grabbing}
+.spin-st{position:absolute;inset:0}
+.pv-track .spin-st img{position:absolute;inset:0;animation:none}
+.spin.fr .spin-st img.off{visibility:hidden}
+.pv.in .spin{animation:fadein .5s both}
+.spin-h{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 15px;border-radius:20px;background:rgba(15,13,32,.68);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .5s}
+.spin-h .rot{width:20px;height:20px}
+.spin.used .spin-h{opacity:0}
 @keyframes pvup{from{opacity:0;transform:translateY(12px)}}
 
 /* ===== прогулка по салону ===== */
@@ -686,3 +699,23 @@ html.wk-lock,html.wk-lock body{overflow:hidden}
   .wk-top .btn{display:none}
 }
 @media(prefers-reduced-motion:reduce){.walkad-pan{animation:none}}
+/* ===== галерея ===== */
+.tabs button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 16px;border:1.5px solid rgba(23,21,47,.28);border-radius:var(--r);font-size:16px;white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s}
+.tabs button i{font-style:normal;font-size:14px;color:var(--mute);transition:color .2s}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tabs button[aria-pressed=true] i{color:#B9B6D0}
+@media(hover:hover){.tabs button[aria-pressed=false]:hover{border-color:var(--ink)}}
+.gwrap{min-height:60vh;padding-top:clamp(20px,2.600vw,34px);padding-bottom:clamp(40px,5vw,72px)}
+.gal{columns:4 260px;column-gap:14px}
+.gp{display:block;width:100%;margin:0 0 14px;break-inside:avoid;overflow:hidden;background:var(--stone2);border-radius:3px;cursor:zoom-in}
+.gp img{width:100%;height:auto;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.gal.in .gp{animation:up .6s cubic-bezier(.2,.7,.2,1) both}
+.gal.in .gp:nth-child(n+9){animation-delay:.08s}
+@media(hover:hover){.gp:hover img{transform:scale(1.035)}}
+.gp:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:600px){.gal{columns:2;column-gap:8px}.gp{margin-bottom:8px}}
+/* видео-прогулка */
+.wk-vid{margin-top:clamp(36px,5vw,72px)}
+.wk-vid h2{font-size:clamp(26px,2.800vw,38px)}
+.wk-vid p{margin-top:8px;color:var(--mute)}
+.wk-video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin-top:clamp(16px,2vw,24px);background:#16141f;border-radius:var(--r);object-fit:cover}

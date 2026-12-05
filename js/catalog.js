@@ -33,14 +33,19 @@
     im.src = im.src.replace(/-(480|1200)\.webp/, "-800.webp");
   }, true);
 
+  var ROT = '<svg class="rot" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">' +
+    '<ellipse cx="12" cy="12" rx="9" ry="3.600"/><path d="M15.500 6.200l2.300 2.200-2.300 2"/><path d="M12 3v3M12 18v3"/></g></svg>';
+  function spins(it) { return !!(it.frames || (it.spin && it.photos.length > 1)); }
   function card(it, i) {
     var p = it.photos[0], n = it.photos.length;
+    if (spins(it)) n = 0;
     return '<article class="card" style="--i:' + i + '">' +
       '<a class="card-a" href="#p-' + esc(it.id) + '" data-pid="' + esc(it.id) + '">' +
       '<span class="card-im"><img src="' + pic(p, 480) + '" srcset="' + pic(p, 480) + ' 480w, ' + pic(p, 800) + ' 800w" ' +
       'sizes="(max-width:760px) 46vw, (max-width:1180px) 31vw, 330px" width="600" height="800" loading="lazy" alt="' + esc(it.name) + '"' +
       (it.pos ? ' style="object-position:' + esc(it.pos) + '"' : "") + '>' +
-      (n > 1 ? '<span class="card-n">' + n + " фото</span>" : "") + "</span>" +
+      (n > 1 ? '<span class="card-n">' + n + " фото</span>" : "") +
+      (spins(it) ? '<span class="card-n spin-b">' + ROT + "Покрутить</span>" : "") + "</span>" +
       '<span class="card-s ' + esc(it.status) + '">' + (ST[it.status] || "") + "</span>" +
       "<h3>" + esc(it.name) + "</h3>" +
       '<span class="card-p">' + price(it) + "</span></a>" +
@@ -98,8 +103,83 @@
   });
 
   /* ---------- окно товара ---------- */
-  var track = $("pv-track"), it = null, pushed = false, byPop = false;
+  var track = $("pv-track"), it = null, pushed = false, byPop = false, spin = null;
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- «покрутить»: ракурсы плавно перетекают, кадры облёта сменяют друг друга ---------- */
+  function Spin(el, n, hard) {
+    var ims = el.querySelectorAll(".spin-st img"), p = 0, shown = -1, drag = null, v = 0, raf = 0, alive = true;
+    function draw() {
+      p = Math.max(0, Math.min(n - 1, p));
+      if (hard) {
+        var k = Math.round(p);
+        if (k !== shown) { if (shown >= 0) ims[shown].classList.add("off"); ims[k].classList.remove("off"); shown = k; }
+      } else {
+        var a = Math.min(n - 2, Math.floor(p)), f = p - a;
+        for (var i = 0; i < n; i++) ims[i].style.opacity = i === a ? 1 : i === a + 1 ? f.toFixed(3) : 0;
+      }
+    }
+    function step() { return Math.max(40, el.clientWidth / Math.max(1, n - 1) * (hard ? 1.4 : 0.9)); }
+    function stop() { cancelAnimationFrame(raf); raf = 0; }
+    function used() { el.classList.add("used"); }
+    function anim(to, ms, then) {
+      stop();
+      var from = p, t0 = performance.now();
+      raf = requestAnimationFrame(function f(now) {
+        if (!alive) return;
+        var t = Math.min(1, (now - t0) / ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        p = from + (to - from) * e; draw();
+        if (t < 1) raf = requestAnimationFrame(f); else { raf = 0; if (then) then(); }
+      });
+    }
+    function glide() {
+      var last = performance.now();
+      stop();
+      raf = requestAnimationFrame(function f(now) {
+        if (!alive) return;
+        var dt = Math.min(40, now - last); last = now;
+        p -= v * dt / step(); draw();
+        v *= Math.pow(0.93, dt / 16);
+        raf = Math.abs(v) > 0.02 && p > 0 && p < n - 1 ? requestAnimationFrame(f) : 0;
+      });
+    }
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button > 0) return;
+      stop(); used(); v = 0;
+      drag = { id: e.pointerId, x: e.clientX, t: performance.now() };
+      try { el.setPointerCapture(e.pointerId); } catch (er) { /* старый браузер */ }
+      el.classList.add("grab");
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var now = performance.now(), dx = e.clientX - drag.x, dt = Math.max(1, now - drag.t);
+      p -= dx / step(); draw();
+      v = v * 0.5 + (dx / dt) * 0.5;
+      drag.x = e.clientX; drag.t = now;
+    });
+    function up(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (performance.now() - drag.t > 90) v = 0;
+      drag = null; el.classList.remove("grab");
+      if (!calm && Math.abs(v) > 0.05) glide();
+    }
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    draw();
+    /* при открытии вещь чуть поворачивается сама: видно, что её можно крутить */
+    if (!calm) setTimeout(function () {
+      if (!alive || el.classList.contains("used")) return;
+      var to = hard ? Math.min(n - 1, Math.round(n * 0.35)) : Math.min(n - 1, 1);
+      anim(to, hard ? 1400 : 1100, function () { setTimeout(function () { if (!el.classList.contains("used")) anim(0, hard ? 1400 : 1100); }, 350); });
+    }, 700);
+    return {
+      go: function (k) { used(); var to = Math.max(0, Math.min(n - 1, Math.round(p) + k)); if (calm) { p = to; draw(); } else anim(to, hard ? 160 : 420); },
+      kill: function () { alive = false; stop(); }
+    };
+  }
+
   function count() {
+    if (spin) return;
     var n = it ? it.photos.length : 0, i = track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0;
     $("pv-n").textContent = (i + 1) + " из " + n;
     pv.querySelector('[data-pv="-1"]').disabled = i <= 0;
@@ -108,11 +188,22 @@
   function fill(x) {
     it = x;
     var w = big();
-    track.innerHTML = x.photos.map(function (p, i) {
-      return '<img src="' + pic(p, w) + '" alt="' + esc(x.name) + ", фото " + (i + 1) + '"' + (i > 1 ? ' loading="lazy"' : "") + ">";
-    }).join("");
+    if (spin) { spin.kill(); spin = null; }
+    pv.querySelector(".pv-g").classList.toggle("studio", !!x.studio);
+    if (spins(x)) {
+      var list = x.frames ? Array.apply(null, Array(x.frames.n)).map(function (_, i) { return x.frames.k + "-s" + (i < 9 ? "0" : "") + (i + 1); }) : x.photos;
+      track.innerHTML = '<div class="spin' + (x.frames ? " fr" : "") + '" role="img" aria-label="' + esc(x.name) + ': потяните в сторону, чтобы покрутить">' +
+        '<div class="spin-st">' + list.map(function (p, i) {
+          return '<img src="' + pic(p, x.frames ? 800 : w) + '" alt="" draggable="false"' + (x.frames && i ? ' class="off"' : "") + ">";
+        }).join("") + '</div><span class="spin-h">' + ROT + "Потяните, чтобы покрутить</span></div>";
+      spin = Spin(track.firstChild, list.length, !!x.frames);
+    } else {
+      track.innerHTML = x.photos.map(function (p, i) {
+        return '<img src="' + pic(p, w) + '" alt="' + esc(x.name) + ", фото " + (i + 1) + '"' + (i > 1 ? ' loading="lazy"' : "") + ">";
+      }).join("");
+    }
     track.scrollLeft = 0;
-    pv.classList.toggle("one", x.photos.length < 2);
+    pv.classList.toggle("one", !!spin || x.photos.length < 2);
     $("pv-s").textContent = ST[x.status] || ""; $("pv-s").className = "pv-s card-s " + (x.status || "");
     $("pv-h").textContent = x.name;
     $("pv-z").textContent = x.size || ""; $("pv-z").hidden = !x.size;
@@ -144,6 +235,7 @@
     return true;
   }
   pv.addEventListener("close", function () {
+    if (spin) { spin.kill(); spin = null; track.innerHTML = ""; }
     if (byPop) { byPop = false; return; }
     if (/^#p-/.test(location.hash)) {
       if (pushed) { pushed = false; history.back(); }
@@ -163,9 +255,9 @@
     open(a.dataset.pid, pv.open ? "replace" : "push");
   });
   track.addEventListener("scroll", count, { passive: true });
-  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function go(n) {
     if (!it) return;
+    if (spin) { spin.go(n); return; }
     var w = track.clientWidth, from = track.scrollLeft;
     var to = Math.max(0, Math.min(it.photos.length - 1, Math.round(from / w) + n)) * w;
     if (Math.abs(to - from) < 2) return;

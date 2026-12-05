@@ -12,6 +12,9 @@
    status    salon = образец в салоне, stock = в наличии, order = на заказ
    photos    фото из папки img. "oreh-1" = файлы img/oreh-1-800.webp и img/oreh-1-1200.webp
    pos       какую часть первого фото показать на карточке, например "50% 100%" = низ
+   spin      true = фото это ракурсы одной вещи по кругу: в окне товара их можно «крутить» пальцем
+   studio    true = вещь вырезана и стоит на светлом фоне (фон окна под фото тоже светлый)
+   frames    кадры облёта из видео: { k: "lyustra-lepestki", n: 24 } = img/lyustra-lepestki-s01-800.webp ... s24
    Раздел без товаров на сайте не показывается. */
 window.AZIZ_CATALOG = {
 
@@ -52,11 +55,32 @@ window.AZIZ_CATALOG = {
     { id: "devochka", sec: "detskie", name: "Комната для девочки", text: "Шкафы, полки и место для дивана в нише.",
       status: "order", photos: ["devochka-1"] },
 
+    { id: "solnce", sec: "stoly", name: "Стол «Солнце» и шесть стульев", text: "Круглый раскладной стол из американского ореха, шпон лучами от центра. Стулья в рогожке с ореховой спинкой. Можно посмотреть в салоне.",
+      price: 0, status: "salon", photos: ["solnce-1", "solnce-2", "solnce-3", "solnce-4"], spin: true, studio: true },
+    { id: "belyj-oval", sec: "stoly", name: "Белый овальный стол и шесть стульев", text: "Светлая столешница под дерево, рифлёная ножка. Стулья с ореховой спинкой. Можно посмотреть в салоне.",
+      price: 0, status: "salon", photos: ["belyj-oval-1", "belyj-oval-2", "belyj-oval-3"], spin: true, studio: true },
+    { id: "keramo-krug", sec: "stoly", name: "Круглый стол с керамогранитом", text: "Белый «мрамор» из керамогранита, рифлёная ножка под орех. Стулья в бежевом велюре. Можно посмотреть в салоне.",
+      size: "95 × 95 см", price: 0, status: "salon", photos: ["keramo-krug-1", "keramo-krug-2"], spin: true, studio: true },
+    { id: "oreh-oval", sec: "stoly", name: "Овальный стол из ореха", text: "Шпон лучами, ножка-цилиндр. Стулья с гнутой ореховой спинкой. Можно посмотреть в салоне.",
+      price: 0, status: "salon", photos: ["oreh-oval-1", "oreh-oval-2"], spin: true, studio: true },
+    { id: "oreh-kresla", sec: "stoly", name: "Тёмный стол и мягкие кресла", text: "Стол цвета тёмного ореха на рифлёной ножке, четыре кресла с подлокотниками. Можно посмотреть в салоне.",
+      price: 0, status: "salon", photos: ["oreh-kresla-1", "oreh-kresla-2", "oreh-kresla-3"], spin: true, studio: true },
+    { id: "seryj-stol", sec: "stoly", name: "Светлый стол и серо-голубые стулья", text: "Раскладной стол на рифлёной ножке. Стулья в велюре со стёжкой ромбом. Можно посмотреть в салоне.",
+      price: 0, status: "salon", photos: ["seryj-stol-1", "seryj-stol-2", "seryj-stol-3"], spin: true, studio: true },
+    { id: "keramo-zel", sec: "stoly", name: "Стол с керамогранитом и пудровые стулья", text: "Серый «мрамор» из керамогранита. Стулья на оливковых ножках. Можно посмотреть в салоне.",
+      price: 0, status: "salon", photos: ["keramo-zel-1", "keramo-zel-2"], spin: true, studio: true },
     { id: "stol-oreh", sec: "stoly", name: "Стол «Американский орех»", text: "Можно посмотреть в салоне. Наличие подтвердит менеджер.",
       size: "130–160 × 80–90 см", price: 40000, status: "salon", photos: ["stol-2"] },
     { id: "stol-oreh-big", sec: "stoly", name: "Стол «Американский орех», большой", text: "Овальный. Можно посмотреть в салоне. Наличие подтвердит менеджер.",
       size: "160–200 × 100 см", price: 70000, status: "salon", photos: ["salon-2"], pos: "92% 100%" },
     { id: "stol-keramo", sec: "stoly", name: "Стол, керамогранит", text: "Столешница из керамогранита, декоративная ножка.",
-      price: 0, status: "salon", photos: ["stol-1"] }
+      price: 0, status: "salon", photos: ["stol-1"] },
+
+    { id: "lyustra-lepestki", sec: "svet", name: "Люстра «Лепестки»", text: "Матовые стеклянные лепестки на золотом каркасе. Мягкий рассеянный свет. Висит в салоне.",
+      price: 0, status: "salon", photos: ["lyustra-lepestki-1"], frames: { k: "lyustra-lepestki", n: 24 } },
+    { id: "lyustra-kaskad", sec: "svet", name: "Хрустальная люстра «Каскад»", text: "Ярусы хрустальных подвесок, играет светом со всех сторон. Висит в салоне.",
+      price: 0, status: "salon", photos: ["lyustra-kaskad-1"], frames: { k: "lyustra-kaskad", n: 24 } },
+    { id: "lyustra-zoloto", sec: "svet", name: "Люстра с хрустальным обручем", text: "Золотые рожки-свечи внутри хрустального кольца. Висит в салоне.",
+      price: 0, status: "salon", photos: ["lyustra-zoloto-1"], frames: { k: "lyustra-zoloto", n: 24 } }
   ]
 };
