@@ -179,9 +179,37 @@ h3{font-size:19px;line-height:1.25;letter-spacing:-.01em;font-weight:600}
 .paper.dark #drawing text{fill:#E6E3F3}
 .paper.dark #drawing [stroke="#17152F"]{stroke:#BDB8DA}
 .paper.dark .nightbtn{background:#2C2948;color:#FFE2A6;border-color:rgba(255,255,255,.18)}
-#drawing.draw g>*{animation:dr .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(min(var(--i,0),90)*9ms)}
+#drawing.draw g>:not(g){animation:dr .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(min(var(--i,0),90)*9ms)}
 #drawing.draw .dm{animation:fadein .6s .55s both}
-#drawing.fade .ov{animation:fadein .6s both}
+#drawing.fade .ov,#drawing.fade .nt{animation:fadein .6s both}
+.openbtn{right:auto;left:10px}
+.nightbtn .wd{white-space:pre}
+/* дверцы и ящики на чертеже */
+#drawing{-webkit-tap-highlight-color:transparent}
+#drawing .lf{cursor:pointer;outline:none}
+#drawing .pan{transform-box:fill-box;transform-origin:0 50%;transition:transform .7s cubic-bezier(.3,.8,.25,1) var(--d,0s)}
+#drawing .r>.pan{transform-origin:100% 50%}
+#drawing .l.open>.pan,#drawing .r.open>.pan{transform:scaleX(.13)}
+#drawing .d.open>.pan{transform:translateY(var(--s))}
+#drawing .s.open>.pan{transform:translateX(var(--s))}
+#drawing .dk{opacity:0;transition:opacity .7s var(--d,0s)}
+#drawing .l.open>.pan>.dk,#drawing .r.open>.pan>.dk{opacity:.22}
+#drawing .dsh{opacity:0;transition:opacity .7s var(--d,0s)}
+#drawing .open>.pan>.dsh{opacity:1}
+#drawing .nsh{opacity:.62;transition:opacity .5s calc(var(--d,0s) + .2s)}
+#drawing .open>.nsh{opacity:.1}
+#drawing .led{opacity:0;transition:opacity .5s calc(var(--d,0s) + .2s)}
+#drawing .open>.led{opacity:1}
+#drawing .lf:focus-visible>.pan>:first-child{stroke:var(--red);stroke-width:3px}
+#drawing .peek>.pan{animation:peek 1.3s cubic-bezier(.4,0,.2,1)}
+#drawing .d.peek>.pan{animation-name:peekd}
+@keyframes peek{40%,55%{transform:scaleX(.6)}}
+@keyframes peekd{40%,55%{transform:translateY(calc(var(--s) * .5))}}
+@media(hover:hover){
+  #drawing .l:not(.open):hover>.pan,#drawing .r:not(.open):hover>.pan{transform:scaleX(.93)}
+  #drawing .d:not(.open):hover>.pan{transform:translateY(calc(var(--s) * .18))}
+  #drawing .s:not(.open):hover>.pan{transform:translateX(calc(var(--s) * .05))}
+}
 @keyframes dr{from{opacity:0;transform:translateY(8px)}}
 @keyframes fadein{from{opacity:0}}
 #b-price{font-variant-numeric:tabular-nums}

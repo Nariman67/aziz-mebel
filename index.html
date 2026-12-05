@@ -49,6 +49,7 @@
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.300s-7.300-4.500-9.100-9C1.600 7.800 3.700 4.600 7 4.600c2 0 3.600 1.100 5 3 1.400-1.900 3-3 5-3 3.300 0 5.400 3.200 4.100 6.700-1.800 4.500-9.100 9-9.100 9z" stroke-linejoin="round"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.500 14.700A8 8 0 0 1 9.300 4.500a8 8 0 1 0 10.200 10.200z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></g></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h16v18H4zM12 3v18"/><path d="M9.500 10.500v3M14.500 10.500v3"/></g></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.800"/></symbol>
     <symbol id="i-l" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="1.800"/></symbol>
     <symbol id="i-r" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.800"/></symbol>
@@ -230,8 +231,9 @@
     </div>
     <div class="bld" id="builder">
       <div class="paper">
+        <button class="nightbtn openbtn" type="button" id="b-open"><svg aria-hidden="true"><use href="#i-door"/></svg><span>Открыть<i class="wd"> дверцы</i></span></button>
         <button class="nightbtn" type="button" id="b-night" aria-pressed="false"><svg aria-hidden="true"><use href="#i-moon"/></svg><span>Вечером</span></button>
-        <svg id="drawing" role="img" aria-label="Чертёж мебели"></svg>
+        <svg id="drawing" role="group" aria-label="Чертёж мебели"></svg>
         <div class="res">
           <div><span id="b-sum">Кухня прямая</span><b id="b-price">от 0 ₽</b><i class="vh" id="b-live" aria-live="polite"></i></div>
           <button class="btn red" type="button" data-request="project">Отправить<i class="wd">в салон</i></button>
