@@ -53,6 +53,7 @@ a{color:inherit}
 h1{font-size:clamp(38px,5.8vw,80px);line-height:1.02;letter-spacing:-.035em;font-weight:500;text-wrap:balance}
 h2{font-size:clamp(30px,3.8vw,52px);line-height:1.06;letter-spacing:-.03em;font-weight:500;text-wrap:balance}
 h3,p,li,dd,summary,figcaption{text-wrap:pretty}
+@media(min-width:315px){.nw{white-space:nowrap}}
 h3{font-size:19px;line-height:1.25;letter-spacing:-.01em;font-weight:600}
 h1 em,h2 em{font-style:normal}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 40px;margin-bottom:clamp(26px,3.2vw,48px)}
