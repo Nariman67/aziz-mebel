@@ -273,18 +273,18 @@
       '<rect class="l" x="60" y="136" width="228" height="6"/><rect class="fd" x="64" y="142" width="220" height="58"/><path class="s" d="M119 142v58M174 142v58M229 142v58"/>' +
       '<path class="l" d="M318 190V40M310 52l8-12 8 12"/><text class="i" x="174" y="66" text-anchor="middle">светлый верх</text><text x="174" y="176" text-anchor="middle">тёмный низ</text>' +
       '<text class="h" x="330" y="16" text-anchor="end">выше и легче</text>'],
-    ["Мойка, плита и холодильник: между ними удобно держать от 1,2 до 2,7 метра.",
+    ["Мойку, плиту и холодильник удобно ставить в 1,2–2,7 метра друг от друга.",
       '<path class="s" d="M30 30h300v54H84v110H30z"/><rect class="l" x="110" y="42" width="44" height="30" rx="4"/><path class="l" d="M132 42v-6"/>' +
       '<rect class="l" x="222" y="42" width="44" height="30" rx="2"/><circle class="l" cx="234" cy="52" r="4"/><circle class="l" cx="254" cy="52" r="4"/><circle class="l" cx="234" cy="63" r="4"/><circle class="l" cx="254" cy="63" r="4"/>' +
       '<rect class="l" x="38" y="138" width="40" height="48" rx="3"/><path class="l" d="M38 152h40"/><path class="w" d="M132 74L244 74L58 146Z"/>' +
       '<text x="132" y="96" text-anchor="middle">мойка</text><text x="244" y="96" text-anchor="middle">плита</text><text x="92" y="170">холодильник</text><text class="r" x="226" y="128" text-anchor="middle">1,2–2,7 м</text>'],
-    ["В нижних шкафах кухни ящики удобнее полок: всё видно сверху, ничего не надо доставать с коленей.",
+    ["В нижних шкафах кухни ящики удобнее полок: всё видно сверху и не нужно тянуться вглубь шкафа.",
       '<path class="s" d="M36 198h290"/><rect class="l" x="54" y="38" width="134" height="6"/><rect class="s" x="60" y="44" width="122" height="152"/>' +
       '<path class="l" d="M68 58v32h182M250 48h7v46h-7zM68 106v30h142M210 98h7v44h-7z"/><path class="l" d="M182 150h7v42h-7z"/>' +
       '<rect class="s" x="86" y="74" width="22" height="16" rx="2"/><rect class="s" x="116" y="66" width="16" height="24" rx="2"/><rect class="s" x="142" y="76" width="34" height="14" rx="2"/><rect class="s" x="196" y="78" width="40" height="12" rx="2"/>' +
       '<rect class="s" x="88" y="120" width="30" height="16" rx="2"/><rect class="s" x="128" y="114" width="20" height="22" rx="2"/><rect class="s" x="160" y="124" width="36" height="12" rx="2"/>' +
       '<path class="l" d="M290 22v26M282 40l8 8 8-8"/><text class="h" x="290" y="16" text-anchor="middle">всё видно</text>'],
-    ["Розетки над столешницей ставят примерно на 15–20 см выше её поверхности.",
+    ["Розетки на кухне ставят на 15–20 см выше столешницы.",
       '<rect class="s" x="40" y="18" width="280" height="44"/><path class="s" d="M110 18v44M180 18v44M250 18v44"/>' +
       '<rect class="l" x="30" y="150" width="300" height="8"/><rect class="s" x="36" y="158" width="288" height="44"/><path class="s" d="M132 158v44M228 158v44"/>' +
       '<rect class="l" x="146" y="102" width="62" height="28" rx="5"/><circle class="l" cx="163" cy="116" r="6.5"/><circle class="l" cx="191" cy="116" r="6.5"/>' +

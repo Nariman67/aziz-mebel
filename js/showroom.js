@@ -810,7 +810,7 @@ function buildDining(def) {
   M.price = () => {
     const n = +M.sel.n || 6;
     if (M.sel.top !== "oreh") return { p: 0, sub: "керамогранит: цену подтвердит менеджер" };
-    return { p: T0.price + n * CH.price, sub: "стол " + fmt(T0.price) + " ₽ + " + n + " стульев по " + fmt(CH.price) + " ₽" };
+    return { p: T0.price + n * CH.price, sub: "стол " + fmt(T0.price) + " ₽ + " + n + (n === 4 ? " стула по " : " стульев по ") + fmt(CH.price) + " ₽" };
   };
   M.cam = { t: [0, 0.5, 0], d: 3.6, phi: 1.02, th: 0.72, dMin: 1.5, dMax: 6.5, phi0: 0.3, phi1: 1.5 };
   M.fit = [2.7, 2.0]; M.R = 1.8; M.wall = false;
@@ -998,15 +998,15 @@ function buildLights(def) {
 
 /* ================= список моделей ================= */
 const MODELS = [
-  { id: "kuhnya", n: "01", short: "Кухня", name: "Кухня <em>с витриной</em>", plain: "Кухня с витриной", word: "Кухня", kick: "Кухни · на заказ", dims: [3000, 2400, 600],
+  { id: "kuhnya", n: "01", short: "Кухня", name: "Кухня с витриной", plain: "Кухня с витриной", word: "Кухня", kick: "Кухни · на заказ", dims: [3000, 2400, 600],
     text: "Низ под орех, светлый верх до потолка, витрина с подсветкой.", photo: "oreh", img: "img/oreh-1-480.webp", want: "Хочу такую", tip: "нажмите на ящик или дверцу", build: buildKitchen },
-  { id: "shkaf", n: "02", short: "Шкаф", name: "Шкаф <em>в спальню</em>", plain: "Шкаф в спальню", word: "Шкаф", kick: "Шкафы · на заказ", dims: [1800, 2400, 600],
+  { id: "shkaf", n: "02", short: "Шкаф", name: "Шкаф в спальню", plain: "Шкаф в спальню", word: "Шкаф", kick: "Шкафы · на заказ", dims: [1800, 2400, 600],
     text: "Рифлёные двери и большое зеркало. Внутри полки, штанги и ящики.", photo: "spalnya", img: "img/spalnya-1-480.webp", want: "Хочу такой", tip: "нажмите на дверцу", build: buildWardrobe },
-  { id: "tv", n: "03", short: "ТВ-зона", name: "Шкаф <em>с ТВ-зоной</em>", plain: "Шкаф с ТВ-зоной", word: "Гостиная", kick: "Гостиные · на заказ", dims: [3600, 2600, 600],
+  { id: "tv", n: "03", short: "ТВ-зона", name: "Шкаф с ТВ-зоной", plain: "Шкаф с ТВ-зоной", word: "Гостиная", kick: "Гостиные · на заказ", dims: [3600, 2600, 600],
     text: "Светлые фасады, ниша и ящики под орех, ручки под латунь.", photo: "tv", img: "img/tv-1-480.webp", want: "Хочу такой", tip: "нажмите на дверцу или ящик", build: buildTV },
-  { id: "stol", n: "04", short: "Стол", name: "Стол <em>и стулья</em>", plain: "Стол «Американский орех» и стулья", word: "Столовая", kick: "Столы и стулья · в салоне", dims: [1300, 850, 760], dimsNote: "раскладывается до 1 600",
+  { id: "stol", n: "04", short: "Стол", name: "Стол и стулья", plain: "Стол «Американский орех» и стулья", word: "Столовая", kick: "Столы и стулья · в салоне", dims: [1300, 850, 760], dimsNote: "раскладывается до 1 600",
     text: "Стол из американского ореха раскладывается со 130 до 160 см. Стулья с ореховыми ножками.", photo: "stol-oreh", img: "img/stol-2-480.webp", want: "Хочу комплект", tip: "нажмите на стол, чтобы разложить", build: buildDining },
-  { id: "svet", n: "05", short: "Люстры", name: "Люстры <em>из салона</em>", plain: "Люстра", word: "Свет", kick: "Свет · висят в салоне", dims: null,
+  { id: "svet", n: "05", short: "Люстры", name: "Люстры из салона", plain: "Люстра", word: "Свет", kick: "Свет · висят в салоне", dims: null,
     text: "Три люстры, которые висят в салоне. Включите свет и посмотрите, как играет хрусталь.", photo: "lyustra-kaskad", img: "img/lyustra-kaskad-1-480.webp", want: "Хочу эту люстру", tip: "нажмите на люстру", build: buildLights },
 ];
 
@@ -1029,9 +1029,11 @@ function fitPodium(Rr) {
 const controls = new OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.075;
 controls.enablePan = false; controls.rotateSpeed = 0.7; controls.zoomSpeed = 0.8;
-/* на телефоне палец вверх-вниз листает страницу, вбок крутит модель: страница не «залипает» на 3D */
+/* на телефоне палец внутри окна 3D только крутит модель, в любую сторону (сверху, сбоку).
+   Страница листается за пределами окна, а потягивание вниз её не перезагружает */
 const coarse = matchMedia("(pointer: coarse)").matches;
-if (coarse) cv.style.touchAction = "pan-y";
+cv.style.touchAction = "none";
+d.documentElement.style.overscrollBehaviorY = "none";
 let W = 1, H = 1, small = false, free = { x: 0, y: 0, w: 1, h: 1 };
 function measure() {
   const r = view.getBoundingClientRect();
@@ -1168,6 +1170,7 @@ function place() {
     v3.copy(h.p); (h.obj || h.m.obj).localToWorld(v3); v3.project(camera);
     const x = ((v3.x + 1) / 2) * W, y = ((1 - v3.y) / 2) * H;
     const vis = (!h.when || h.when()) && v3.z < 1 && x > free.x + 10 && x < free.x + free.w - 10 && y > free.y + 10 && y < free.y + free.h - 10;
+    h.x = x; h.y = y;
     h.el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
     if (vis !== h.vis) { h.vis = vis; h.el.classList.toggle("off", !vis); }
   }
@@ -1189,6 +1192,18 @@ function hit(e) {
   }
   return null;
 }
+/* на телефоне точки пропускают палец к модели (крутить можно, даже начав с точки),
+   а короткое нажатие рядом с точкой срабатывает как нажатие на неё */
+function nearHs(e) {
+  if (!M || e.pointerType === "mouse") return null;
+  const r = view.getBoundingClientRect(); let best = null, bd = 30;
+  for (const h of M.hs) {
+    if (!h.vis) continue;
+    const dd = Math.hypot(e.clientX - r.left - h.x, e.clientY - r.top - h.y);
+    if (dd < bd) { bd = dd; best = h.m; }
+  }
+  return best;
+}
 function toggle(m) {
   m.to = m.to ? 0 : 1;
   lastUser = performance.now(); touched();
@@ -1200,8 +1215,8 @@ cv.addEventListener("pointerup", (e) => {
   if (!down) return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), long = performance.now() - down.t;
   down = null;
-  if (moved > 7 || long > 650) return;
-  const m = hit(e);
+  if (moved > (e.pointerType === "touch" ? 14 : 7) || long > 650) return;
+  const m = nearHs(e) || hit(e);
   if (m) toggle(m);
 });
 let hov = null, hovRaf = 0;

@@ -230,6 +230,31 @@
     set: function () { if (!hasSet) return null; var r = total(); r.qty = qty; return r; }
   };
 
+  /* ---------- быстрая связь на телефоне: одна маленькая кнопка в углу, по нажатию три действия ----------
+     Прячется на первом экране и у контактов: там те же кнопки и так на виду */
+  var bar = d.querySelector(".bar");
+  if (bar) {
+    var bb = d.createElement("button");
+    bb.type = "button"; bb.className = "bar-b";
+    bb.setAttribute("aria-expanded", "false"); bb.setAttribute("aria-label", "Связаться с салоном");
+    bb.innerHTML = '<svg class="o" aria-hidden="true"><use href="#i-wa"/></svg><svg class="c" aria-hidden="true"><use href="#i-x"/></svg>';
+    bar.appendChild(bb); bar.classList.add("js");
+    var barOpen = function (on) { bar.classList.toggle("open", on); bb.setAttribute("aria-expanded", on); };
+    bb.addEventListener("click", function () { barOpen(!bar.classList.contains("open")); });
+    bar.addEventListener("click", function (e) { if (e.target.closest("a")) barOpen(false); });
+    d.addEventListener("click", function (e) { if (!bar.contains(e.target)) barOpen(false); });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") barOpen(false); });
+    var spots = all(".hero-s, .foot, #kontakty"), seen = [];
+    if (window.IntersectionObserver && spots.length) {
+      var bio = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { var i = seen.indexOf(e.target); if (e.isIntersecting && i < 0) seen.push(e.target); if (!e.isIntersecting && i >= 0) seen.splice(i, 1); });
+        bar.classList.toggle("away", seen.length > 0);
+        if (seen.length) barOpen(false);
+      });
+      spots.forEach(function (el) { bio.observe(el); });
+    }
+  }
+
   /* ---------- карта и отзывы грузятся, только когда до них дошли ---------- */
   all("iframe[data-src]").forEach(function (fr) {
     var load = function () { fr.addEventListener("load", function () { fr.classList.add("ok"); }); fr.src = fr.dataset.src; };
