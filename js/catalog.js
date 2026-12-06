@@ -211,6 +211,12 @@
     $("pv-p").textContent = price(x);
     $("pv-o").hidden = x.status !== "order" && !x.rate;
     var f = $("pv-fav"); f.dataset.fav = x.id; f.dataset.t = x.name;
+    var c = $("pv-cart");
+    if (c) {
+      c.dataset.cart = x.id; c.dataset.t = x.name + (x.size ? ", " + x.size : "");
+      c.dataset.p = x.price || 0; c.dataset.img = "img/" + x.photos[0] + "-480.webp";
+      c.classList.remove("ok"); c.querySelector("span").textContent = "В корзину";
+    }
     if (window.AzizFav) window.AzizFav.paint();
     var more = items(x.sec).filter(function (y) { return y !== x; }).slice(0, 3), m = $("pv-more");
     m.hidden = !more.length;

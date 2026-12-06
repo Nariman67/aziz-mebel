@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D-шоурум Aziz: покрутите кухню, шкаф и стол</title>
+<meta name="description" content="Мебель салона Aziz в 3D: крутите, открывайте ящики и дверцы, меняйте цвет фасадов и столешницы. Понравилось — отправьте в WhatsApp.">
+<meta name="theme-color" content="#0C0A11">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Мебельный салон Aziz">
+<meta property="og:title" content="3D-шоурум Aziz">
+<meta property="og:description" content="Крутите мебель, открывайте ящики, меняйте цвета.">
+<meta property="og:image" content="https://nariman67.github.io/aziz-mebel/img/og.jpg">
+<meta property="og:url" content="https://nariman67.github.io/aziz-mebel/3d.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/onest-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/vendor/three.module.min.js">
+<link rel="modulepreload" href="js/vendor/three.core.min.js">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="p3d">
+<a class="skip" href="#sr">Перейти к 3D-моделям</a>
+
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="48" x2="1005" y1="0" y2="0"><stop offset="0" stop-color="#FF5A6E"/><stop offset=".52" stop-color="#C94C9E"/><stop offset="1" stop-color="#8E7BFF"/></linearGradient>
+    <symbol id="logo" viewBox="46 278 962 444">
+      <path d="M48 282H1005V718H50l222-375h44L118 682H978V308H75V602l-27 43z"/>
+      <path d="M306 403l86 189-14 30-90-194zM222 515h113l14 30H204z"/>
+      <path d="M345 343h280L446 630h62l132-225 25 50-112 193H385L554 360H436l-61 65z"/>
+      <path d="M660 350h265L755 637h157v11H680L846 365H716l-31 47z"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3H4.6C3.7 3 3 3.8 3.100 4.700 3.900 13.400 10.600 20.100 19.300 20.900c.9.1 1.700-.6 1.700-1.500V17l-4.800-1.800-2 2c-2.900-1.400-5.300-3.800-6.700-6.700l2-2z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/><path d="M8.600 7.600c-.8.800-1 2.100.2 4.200 1.300 2.200 3.100 3.800 5.200 4.300 1.200.3 2.200-.4 2.500-1.300l-2.200-1.200-.9 1c-1.300-.6-2.200-1.500-2.900-2.800l.9-1-.9-2.400c-.6-.4-1.300-.3-1.900-.8z" fill="currentColor"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 8h18v8H3zM7 8v4M11 8v3M15 8v4M19 8v3" fill="none" stroke="currentColor" stroke-width="1.700"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.300s-7.300-4.500-9.100-9C1.600 7.800 3.700 4.600 7 4.600c2 0 3.600 1.100 5 3 1.400-1.900 3-3 5-3 3.300 0 5.400 3.200 4.100 6.700-1.800 4.500-9.100 9-9.100 9z" stroke-linejoin="round"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 13.500a7.600 7.600 0 0 1 13.800-5.200M19.500 10.500a7.600 7.600 0 0 1-13.800 5.200"/><path d="M18.600 4.300v4.200h-4.200M5.400 19.700v-4.200h4.200"/></g></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.700"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.800"/></symbol>
+    <symbol id="i-l" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="1.800"/></symbol>
+    <symbol id="i-r" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.800"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.2 8.2h13.6l-1.1 11.6a1.3 1.3 0 0 1-1.3 1.2H7.6a1.3 1.3 0 0 1-1.3-1.2zM8.8 8.2V7a3.2 3.2 0 0 1 6.4 0v1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4zM4 7.4l8 4.6 8-4.6M12 12v9.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l4.8 4.8L19.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 3.5h10v17H5z"/><path d="M15 3.5l4 2.2v12.6l-4 2.2"/><path d="M12 11v2.4"/></g></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></g></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="18" height="11.5" rx="1.2"/><path d="M8 20h8M12 16.5V20"/></g></symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="logo" href="index.html" aria-label="Aziz, на главную"><svg viewBox="0 0 962 444" width="91" height="42" aria-hidden="true"><use href="#logo" fill="url(#lg)"/></svg></a><div class="hb"><button class="hb-b" type="button" data-drawer="fav" aria-label="Избранное"><svg aria-hidden="true"><use href="#i-heart"/></svg><i class="hb-n" data-n="fav" hidden></i></button><button class="hb-b" type="button" data-drawer="cart" aria-label="Корзина"><svg aria-hidden="true"><use href="#i-bag"/></svg><i class="hb-n" data-n="cart" hidden></i></button></div>
+    <nav class="nav" id="nav" aria-label="Разделы">
+      <a href="catalog.html">Каталог</a>
+      <a href="galereya.html">Галерея</a>
+      <a href="progulka.html">Прогулка</a><a href="3d.html" aria-current="page">3D-шоурум</a>
+      <a href="index.html#raboty">Работы</a>
+      <a href="index.html#raschet">Расчёт</a>
+      <a href="index.html#kontakty">Контакты</a>
+    </nav>
+    <div class="top-r">
+      <span class="state" data-open="kaspiysk">Салон: 10:00–19:00</span>
+      <a class="tel" href="tel:+79288779000">+7 928 877-90-00</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><span class="vh">Меню</span><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <h1 class="vh">3D-шоурум мебельного салона Aziz</h1>
+  <section class="sr" id="sr" aria-label="3D-модели мебели">
+    <div class="sr-view" id="sr-view">
+      <p class="sr-word" id="sr-word" aria-hidden="true">Кухня</p>
+      <canvas id="sr-c" tabindex="-1" aria-label="3D-модель. Тяните, чтобы повернуть. Нажмите на дверцу или ящик, чтобы открыть"></canvas>
+      <div class="sr-hs" id="sr-hs"></div>
+      <span class="sr-tip" id="sr-tip" hidden></span>
+      <p class="sr-hint" id="sr-hint" aria-hidden="true"><i></i>Тяните, чтобы повернуть · нажмите на дверцу</p>
+      <div class="sr-load on" id="sr-load" role="status">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M32 6l22 12.7v25.4L32 56.8 10 44.1V18.7zM10 18.7l22 12.7 22-12.7M32 31.4v25.4"/></svg>
+        <span>Собираем модель</span>
+      </div>
+      <div class="sr-fail">
+        <p><b>3D не запустилось на этом устройстве.</b> Посмотрите эту мебель на фото или пройдитесь по салону.</p>
+        <div class="btns"><a class="btn red" href="catalog.html">Каталог с фото</a><a class="btn line" href="progulka.html">Прогулка по салону</a></div>
+      </div>
+      <noscript><p class="sr-ns">Чтобы смотреть 3D, включите JavaScript. <a href="catalog.html">Каталог с фото</a></p></noscript>
+    </div>
+    <nav class="sr-list" id="sr-list" aria-label="Модели"><button type="button" data-m="kuhnya" aria-pressed="false"><i>01</i><span>Кухня</span></button><button type="button" data-m="shkaf" aria-pressed="false"><i>02</i><span>Шкаф</span></button><button type="button" data-m="tv" aria-pressed="false"><i>03</i><span>ТВ-зона</span></button><button type="button" data-m="stol" aria-pressed="false"><i>04</i><span>Стол</span></button><button type="button" data-m="svet" aria-pressed="false"><i>05</i><span>Люстры</span></button></nav>
+    <div class="sr-head" id="sr-head" aria-live="polite"></div>
+    <div class="sr-buy" id="sr-buy"></div>
+    <div class="sr-dock" id="sr-dock"></div>
+  </section>
+
+  <section class="wrap sr-after" aria-labelledby="sr-after-h">
+    <div>
+      <h2 id="sr-after-h">Сделаем <em>под ваши стены</em></h2>
+      <p>Модели упрощены, цвета на экране примерные. Образцы фасадов и столешниц можно потрогать в салоне: Каспийск, проспект М. Омарова, 20. Каждый день 10:00–19:00.</p>
+    </div>
+    <div class="btns">
+      <a class="btn red" href="index.html#raschet"><svg aria-hidden="true"><use href="#i-ruler"/></svg>Рассчитать свою</a>
+      <a class="btn line" href="progulka.html"><svg aria-hidden="true"><use href="#i-walk"/></svg>Прогулка по салону</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="logo" href="index.html" aria-label="Aziz, на главную"><svg viewBox="0 0 962 444" width="91" height="42" aria-hidden="true"><use href="#logo" fill="#fff"/></svg></a>
+    <nav aria-label="Разделы внизу"><a href="catalog.html">Каталог</a><a href="galereya.html">Галерея</a><a href="progulka.html">Прогулка по салону</a><a href="3d.html">3D-шоурум</a><a href="index.html#raboty">Работы</a><a href="index.html#podbor">Подбор</a><a href="index.html#raschet">Расчёт</a><a href="index.html#zakaz">Как заказать</a><a href="index.html#kontakty">Контакты</a><a href="privacy.html">Личные данные</a></nav>
+    <div class="foot-c"><a href="tel:+79288779000">+7 928 877-90-00</a><span>Каспийск, проспект М. Омарова, 20</span></div>
+    <p>Цены на сайте примерные и не являются публичной офертой.</p>
+  </div>
+</footer>
+
+<div class="bar" aria-label="Быстрая связь">
+  <a href="tel:+79288779000"><svg aria-hidden="true"><use href="#i-phone"/></svg>Позвонить</a>
+  <a href="https://wa.me/79288779000" data-wa="Здравствуйте! Смотрю 3D-шоурум на сайте."><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
+  <a class="red" href="index.html#raschet"><svg aria-hidden="true"><use href="#i-ruler"/></svg>Рассчитать</a>
+</div>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-h">
+  <form method="dialog" id="req" novalidate>
+    <button class="x" type="button" data-close aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 id="dlg-h">Заявка в салон</h2>
+    <pre id="req-sum"></pre>
+    <label for="f-name">Как вас зовут</label>
+    <input id="f-name" name="name" autocomplete="given-name" maxlength="60">
+    <label for="f-city">Город</label>
+    <input id="f-city" name="city" autocomplete="address-level2" maxlength="60" placeholder="Каспийск">
+    <label for="f-msg">Пожелания</label>
+    <textarea id="f-msg" name="msg" rows="3" maxlength="600" placeholder="Например: нужен такой же, но шире"></textarea>
+    <button class="btn red wide" type="submit"><svg aria-hidden="true"><use href="#i-wa"/></svg>Отправить в WhatsApp</button>
+    <div class="alt">
+      <p>Нет WhatsApp или он не открылся?</p>
+      <a id="alt-sms" href="#">СМС</a><a id="alt-tg" href="#" hidden target="_blank" rel="noopener">Telegram</a><a id="alt-max" href="#" hidden target="_blank" rel="noopener">MAX</a><button type="button" id="alt-copy">Скопировать текст</button><a href="tel:+79288779000">Позвонить</a>
+    </div>
+    <p class="fine">Сайт не хранит ваши данные. Текст уходит только салону, когда вы нажмёте «Отправить». <a href="privacy.html" target="_blank">Подробнее</a></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/config.js" defer></script>
+<script src="js/catalog-data.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/more.js" defer></script>
+<script type="module" src="js/showroom.js"></script>
+</body>
+</html>

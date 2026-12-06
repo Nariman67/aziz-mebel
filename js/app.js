@@ -221,18 +221,21 @@
   function toast(t) {
     var el = $("toast"), host = d.querySelector("dialog[open]") || d.body;
     host.appendChild(el); el.textContent = t; void el.offsetWidth; el.classList.add("on");
-    clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("on"); }, 4500);
+    clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("on"); }, 2800);
   }
 
-  window.AzizApp = { request: request, toast: toast, fmt: fmt, show: open };
+  window.AzizApp = {
+    request: request, toast: toast, fmt: fmt, show: open,
+    /* выбранный комплект стола и стульев: для корзины */
+    set: function () { if (!hasSet) return null; var r = total(); r.qty = qty; return r; }
+  };
 
-  /* ---------- карта грузится, только когда до неё дошли ---------- */
-  var fr = d.querySelector("iframe[data-src]");
-  if (fr) {
-    var load = function () { fr.src = fr.dataset.src; };
+  /* ---------- карта и отзывы грузятся, только когда до них дошли ---------- */
+  all("iframe[data-src]").forEach(function (fr) {
+    var load = function () { fr.addEventListener("load", function () { fr.classList.add("ok"); }); fr.src = fr.dataset.src; };
     if (window.IntersectionObserver) {
       var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { load(); io.disconnect(); } }, { rootMargin: "300px" });
       io.observe(fr);
     } else load();
-  }
+  });
 })();

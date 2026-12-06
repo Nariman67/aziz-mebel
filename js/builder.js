@@ -542,7 +542,9 @@
     },
     choose: function (type) { if (TYPES[type]) setType(type); },
     preset: function (p) { for (var q in p) if (q in DEF) s[q] = p[q]; opened = {}; refresh(); anim(); },
-    price: function () { return price(); }
+    price: function () { return price(); },
+    /* для корзины: [название, размеры, детали…] */
+    summary: function () { return summary(); }
   };
 
   /* ---------- управление ---------- */
