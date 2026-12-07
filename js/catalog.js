@@ -42,7 +42,7 @@
     return '<article class="card" style="--i:' + i + '">' +
       '<a class="card-a" href="#p-' + esc(it.id) + '" data-pid="' + esc(it.id) + '">' +
       '<span class="card-im' + (it.d3 ? " cut" + (it.dark ? " dark" : "") : "") + '"><img src="' + pic(p, 480) + '" srcset="' + pic(p, 480) + ' 480w, ' + pic(p, 800) + ' 800w" ' +
-      'sizes="(max-width:760px) 46vw, (max-width:1180px) 31vw, 330px" width="600" height="800" loading="lazy" alt="' + esc(it.name) + '"' +
+      'sizes="(max-width:760px) 46vw, (max-width:1180px) 31vw, 330px" width="600" height="600" loading="lazy" alt="' + esc(it.name) + '"' +
       (it.pos ? ' style="object-position:' + esc(it.pos) + '"' : "") + '>' +
       (n > 1 ? '<span class="card-n">' + n + " фото</span>" : "") +
       (it.d3 ? '<span class="card-n spin-b">' + ROT + "3D</span>" : "") +
@@ -315,11 +315,15 @@
     track.scrollLeft = i * track.clientWidth;
   });
   $("pv-ask").addEventListener("click", function () {
-    var x = it, t = "Интересует из каталога: «" + x.name + "»" + (x.size ? ", " + x.size : "") + ".";
-    if (x.price) t += "\nЦена на сайте: " + A.fmt(x.price) + " ₽. Есть в наличии?";
+    /* название, размер, цена и ссылка: по ссылке WhatsApp покажет менеджеру фото этого товара */
+    var x = it, lk = A.share ? A.share(x.id) : "", t = "Интересует: " + x.name;
+    if (x.size) t += "\nРазмер: " + x.size;
+    if (x.price) t += "\nЦена на сайте: " + A.fmt(x.price) + " ₽";
+    if (lk) t += "\nФото: " + lk;
+    if (x.price) t += "\nЕсть в наличии?";
     else if (x.rate || x.status === "order") t += "\nХочу похожую. Подскажите цену под мой размер.";
     else t += "\nПодскажите цену и наличие.";
-    A.request(t);
+    A.request(t, { img: pic(x.photos[0], 480) });
   });
 
   /* ---------- открыть раздел или товар по ссылке ---------- */

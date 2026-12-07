@@ -8,6 +8,9 @@
     (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
   function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
   function pretty(p) { return "+7 " + p.slice(1, 4) + " " + p.slice(4, 7) + "-" + p.slice(7, 9) + "-" + p.slice(9); }
+  /* ссылка на страницу товара t/<id>.html: WhatsApp показывает по ней в чате фото и название */
+  var SITE = C.site ? C.site.replace(/\/?$/, "/") : "";
+  function share(id) { return SITE && id ? SITE + "t/" + id + ".html" : ""; }
 
   /* ---------- телефон из настроек ---------- */
   all('a[href="tel:+79896660624"]').forEach(function (a) {
@@ -106,7 +109,8 @@
     if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
   });
   $("lb-ask").addEventListener("click", function () {
-    var t = cur.title; lb.close(); request("Понравилась работа: «" + t + "».\nХочу похожую.");
+    var t = cur.title, it = cur.list[cur.i] || {}, lk = share(it.key); lb.close();
+    request("Понравилась работа: «" + t + "»." + (lk ? "\nФото: " + lk : "") + "\nХочу похожую.", { img: it.key ? pic(it.key, it.i, 480) : "" });
   });
   }
 
@@ -145,9 +149,23 @@
   });
 
   /* ---------- заявка ---------- */
-  var dlg = $("dlg"), body = "";
-  function request(text) {
-    body = text; $("req-sum").textContent = text; links();
+  var dlg = $("dlg"), body = "", rp = null;
+  /* o.img: фото товара, его видно в окне заявки; в само сообщение уходит ссылка, по ней WhatsApp покажет фото */
+  function request(text, o) {
+    body = text;
+    /* в окне строки «Фото: ссылка» не показываем, они уходят только в сообщение */
+    var shown = text.replace(/\n[ \t]*[Фф]ото[^:\n]*: https?:\/\/\S+/g, "");
+    if (shown !== text && !(o && o.img)) shown += "\n\nК товарам добавлены ссылки на их фото.";
+    $("req-sum").textContent = shown.replace(/https?:\/\/\S+/g, "ссылка на фото");
+    if (!rp) {
+      rp = d.createElement("figure"); rp.className = "req-pic";
+      rp.innerHTML = '<img alt="" width="96" height="96"><figcaption>Это фото менеджер увидит по ссылке в сообщении</figcaption>';
+      $("req-sum").parentNode.insertBefore(rp, $("req-sum"));
+    }
+    var im = o && o.img;
+    rp.hidden = !im;
+    if (im) rp.querySelector("img").src = (window.AZIZ_IMG && window.AZIZ_IMG[im]) || im;
+    links();
     open(dlg);
   }
   function full() {
@@ -200,12 +218,16 @@
       var k = b.dataset.request;
       if (k === "project") request(window.AzizBuilder.text());
       else if (k === "set") {
-        var r = total();
+        var r = total(), lt = share(r.t.pid);
         request("Хочу комплект:\n• " + r.t.name + ", " + fmt(r.t.price) + "\u00a0₽" +
-          (qty ? "\n• " + r.c.name + ", " + qty + " шт. по " + fmt(r.c.price) + "\u00a0₽" : "") + "\nИтого: " + fmt(r.sum) + "\u00a0₽");
+          (qty ? "\n• " + r.c.name + ", " + qty + " шт. по " + fmt(r.c.price) + "\u00a0₽" : "") + "\nИтого: " + fmt(r.sum) + "\u00a0₽" +
+          (lt ? "\nФото стола: " + lt : ""), { img: r.t.pid ? "img/k-" + r.t.pid + "-480.webp" : "" });
       }
       else if (k === "item") request("Интересует: " + b.dataset.item + ".\nПодскажите цену и наличие.");
-      else request("Понравилась работа: «" + b.dataset.item + "».\nХочу похожую.");
+      else {
+        var ws = b.closest("[data-set]"), key = ws && ws.dataset.set, lw = share(key);
+        request("Понравилась работа: «" + b.dataset.item + "»." + (lw ? "\nФото: " + lw : "") + "\nХочу похожую.", { img: key ? pic(key, 0, 480) : "" });
+      }
       return;
     }
     var w = e.target.closest("[data-wa]");
@@ -225,7 +247,7 @@
   }
 
   window.AzizApp = {
-    request: request, toast: toast, fmt: fmt, show: open,
+    request: request, toast: toast, fmt: fmt, show: open, share: share,
     /* выбранный комплект стола и стульев: для корзины */
     set: function () { if (!hasSet) return null; var r = total(); r.qty = qty; return r; }
   };

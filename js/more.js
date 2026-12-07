@@ -42,6 +42,16 @@
     if (/^(oreh|sery|mdf|salon|tv|devochka|belaya|baget|spalnya)/.test(k)) return "index.html#raboty";
     return "";
   }
+  /* ссылка с фото для сообщения: товар каталога, стол из комплекта или работа */
+  function linkOf(k) {
+    if (!A.share || /^proj-/.test(k)) return "";
+    var tk = /^set-/.test(k) ? k.split("-")[1] : k;
+    var t = (C.tables || []).filter(function (x) { return x.id === tk; })[0];
+    if (t) return t.pid ? A.share(t.pid) : "";
+    if (/^set-/.test(k) || (CAT && !catItem(k))) return "";
+    return A.share(k);
+  }
+  function withLink(x) { var l = linkOf(x.k); return l ? "\n   фото: " + l : ""; }
   var fav = (store("aziz-fav") || []).map(function (x) {
     return typeof x === "string" ? { k: x, t: nameOf(x) } : x;
   }).filter(function (x) { return x && x.k && x.t; });
@@ -133,7 +143,7 @@
       var r = A.set && A.set(); if (!r) return;
       var tn = r.t.name.split(", ");
       addCart({ k: "set-" + r.t.id + "-" + r.c.id + "-" + r.qty, t: "Комплект: " + tn[0].replace("Стол ", "стол ") + (r.qty ? " и " + r.qty + " стул" + (r.qty === 1 ? "" : r.qty < 5 ? "а" : "ьев") : ""),
-        p: r.sum, img: "img/stol-2-480.webp", note: (tn[1] || "") + (r.qty ? (tn[1] ? "; " : "") + r.c.name.toLowerCase() + " по " + A.fmt(r.c.price) + " ₽" : "") }, e.target.closest("[data-cart-set]"));
+        p: r.sum, img: r.t.pid ? "img/k-" + r.t.pid + "-480.webp" : "img/stol-2-480.webp", note: (tn[1] || "") + (r.qty ? (tn[1] ? "; " : "") + r.c.name.toLowerCase() + " по " + A.fmt(r.c.price) + " ₽" : "") }, e.target.closest("[data-cart-set]"));
       return;
     }
     if (e.target.closest("[data-cart-project]") && B && B.summary) {
@@ -198,7 +208,7 @@
     drw.addEventListener("close", function () { if (!d.querySelector("dialog[open]")) d.body.classList.remove("lock"); });
   }
   function favText() {
-    return "Мне понравилось:\n" + fav.map(function (x) { return "• " + x.t; }).join("\n") + "\nПодскажите цену и сроки.";
+    return "Мне понравилось:\n" + fav.map(function (x) { return "• " + x.t + withLink(x); }).join("\n") + "\nПодскажите цену и сроки.";
   }
   function totals() {
     var sum = 0, ask = 0, ap = false;
@@ -209,7 +219,7 @@
     var T = totals();
     return "Хочу заказать:\n" + cart.map(function (x) {
       return "• " + x.t + (x.note ? " (" + x.note + ")" : "") + (x.q > 1 ? ", " + x.q + " шт." : "") +
-        (x.p ? ", " + (x.ap ? "от " : "") + A.fmt(x.p * x.q) + " ₽" : ", цена по запросу");
+        (x.p ? ", " + (x.ap ? "от " : "") + A.fmt(x.p * x.q) + " ₽" : ", цена по запросу") + withLink(x);
     }).join("\n") + (T.sum ? "\nИтого по ценам сайта: " + (T.ap ? "от " : "") + A.fmt(T.sum) + " ₽" : "") + "\nПодскажите наличие и сроки.";
   }
   function paintDrawer() {

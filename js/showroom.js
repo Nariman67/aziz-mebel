@@ -1003,9 +1003,9 @@ const MODELS = [
   { id: "tv", n: "03", short: "ТВ-зона", name: "Шкаф с ТВ-зоной", plain: "Шкаф с ТВ-зоной", word: "Гостиная", kick: "Гостиные · на заказ", dims: [3600, 2600, 600],
     text: "Светлые фасады, ниша и ящики под орех, ручки под латунь.", photo: "tv", img: "img/tv-1-480.webp", want: "Хочу такой", tip: "нажмите на дверцу или ящик", build: buildTV },
   { id: "stol", n: "04", short: "Стол", name: "Стол и стулья", plain: "Стол «Американский орех» и стулья", word: "Столовая", kick: "Столы и стулья · в салоне", dims: [1300, 850, 760], dimsNote: "раскладывается до 1 600",
-    text: "Стол из американского ореха раскладывается со 130 до 160 см. Стулья в белом букле на ореховых ножках.", photo: "stol-oreh", img: "img/f-b016-480.webp", want: "Хочу комплект", tip: "нажмите на стол, чтобы разложить", build: buildDining },
+    text: "Стол из американского ореха раскладывается со 130 до 160 см. Стулья в белом букле на ореховых ножках.", photo: "stol-oreh", img: "img/k-stol-oreh-480.webp", want: "Хочу комплект", tip: "нажмите на стол, чтобы разложить", build: buildDining },
   { id: "svet", n: "05", short: "Люстры", name: "Люстры из салона", plain: "Люстра", word: "Свет", kick: "Свет · висят в салоне", dims: null,
-    text: "Три люстры, которые висят в салоне. Включите свет и посмотрите, как играет хрусталь.", photo: "lyustra-kaskad", img: "img/p-lyustra-kaskad-480.webp", want: "Хочу эту люстру", tip: "нажмите на люстру", build: buildLights },
+    text: "Три люстры, которые висят в салоне. Включите свет и посмотрите, как играет хрусталь.", photo: "lyustra-kaskad", img: "img/k-lyustra-kaskad-480.webp", want: "Хочу эту люстру", tip: "нажмите на люстру", build: buildLights },
 ];
 
 /* ================= подиум ================= */
@@ -1325,7 +1325,12 @@ buy.addEventListener("click", (e) => {
   const b = e.target.closest("[data-buy]"); if (!b || !M) return;
   const A = window.AzizApp, name = itemName(), ch = choices(), p = M.price();
   if (b.dataset.buy === "ask") {
-    if (A) A.request("Понравилось в 3D-шоуруме на сайте: " + name + (ch ? " (" + ch + ")" : "") + ".\nПодскажите цену и сроки.");
+    if (A) {
+      /* ссылка на этот товар в каталоге: по ней WhatsApp покажет менеджеру фото */
+      const ph = buy.querySelector(".sr-photo"), pid = ph ? (ph.getAttribute("href").split("#p-")[1] || "") : "", lk = A.share ? A.share(pid) : "";
+      A.request("Понравилось в 3D-шоуруме на сайте: " + name + (ch ? " (" + ch + ")" : "") + "." + (lk ? "\nФото: " + lk : "") + "\nПодскажите цену и сроки.",
+        { img: M.def.id === "svet" && pid ? "img/k-" + pid + "-480.webp" : M.def.img });
+    }
     return;
   }
   const keyStr = "3d-" + M.def.id + "-" + M.opts.map((o) => o.cur).join("-");

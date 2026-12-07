@@ -83,7 +83,10 @@
   $("gl-ask").addEventListener("click", function () {
     var p = list[cur], c = cats[p.c];
     lb.close();
-    if (A) A.request("Понравилось из галереи: " + c.one.toLowerCase() + " (фото " + p.id + ").\n" + ask(p) + ".");
+    /* в сообщение уходит ссылка на это фото: WhatsApp покажет его менеджеру прямо в чате */
+    var lk = A && A.share ? A.share("g-" + p.id) : "";
+    if (A) A.request((p.src || ASK[p.c] ? "Понравилось фото из салона: " : "Понравилась работа из галереи: ") + c.one.toLowerCase() + "." +
+      (lk ? "\nФото: " + lk : "") + "\n" + ask(p) + ".", { img: pic(p, 480) });
   });
 
   /* раздел из адреса: galereya.html#kuh */

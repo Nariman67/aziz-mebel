@@ -1,2 +1,4 @@
 User-agent: *
+Allow: /t/
+Allow: /img/og/
 Disallow: /
