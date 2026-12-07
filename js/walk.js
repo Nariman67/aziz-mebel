@@ -7,8 +7,11 @@
   var $ = function (id) { return d.getElementById(id); };
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var stage = $("wk-stage"), list = $("wk-pts");
-  var pts = {};
+  var pts = {}, floors = W.floors || [], floorOf = {}, floorB = $("wk-floor");
   W.points.forEach(function (p) { pts[p.id] = p; });
+  floors.forEach(function (f) { floorOf[f.id] = f; });
+  function onFloor(id) { return W.points.filter(function (p) { return p.floor === id; }); }
+  if (floors.length < 2) floorB = null;
   function esc(t) {
     return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
@@ -100,12 +103,22 @@
     else im.addEventListener("load", ready);
   }
   function ui() {
-    var i = W.points.indexOf(v.p);
+    var same = onFloor(v.p.floor), i = same.indexOf(v.p), f = floorOf[v.p.floor];
     $("wk-name").textContent = v.p.name;
-    $("wk-num").textContent = W.points.length > 1 ? (i + 1) + " из " + W.points.length : "";
+    $("wk-num").textContent = (f ? (f.short || f.name) + " · " : "") + (same.length > 1 ? (i + 1) + " из " + same.length : "");
     Array.prototype.forEach.call(list.querySelectorAll("button"), function (b) {
       if (b.dataset.to === v.p.id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
+    if (floorB) {
+      var other = floors.filter(function (x) { return x.id !== v.p.floor; })[0];
+      floorB.hidden = !other;
+      if (other) {
+        var down = floors.indexOf(other) > floors.indexOf(f);
+        floorB.dataset.to = onFloor(other.id)[0].id;
+        floorB.querySelector("span").textContent = down ? "Спуститься вниз" : "Подняться наверх";
+        floorB.querySelector("use").setAttribute("href", down ? "#i-down" : "#i-up");
+      }
+    }
   }
 
   /* ---------- тянуть пальцем или мышью ---------- */
@@ -260,11 +273,17 @@
   });
 
   /* ---------- список мест под фото ---------- */
-  list.innerHTML = W.points.map(function (p) {
+  function row(p) {
     var n = p.spots.filter(function (s) { return s.item; }).length;
     return '<li><button type="button" data-to="' + esc(p.id) + '"><img src="' + pic(p.img, 480) + '" alt="" loading="lazy" width="480" height="360">' +
-      "<span><b>" + esc(p.name) + "</b><small>" + (n ? "Можно нажать: " + many(n, "точка", "точки", "точек") : "") + "</small></span></button></li>";
-  }).join("");
+      "<span><b>" + esc(p.name) + "</b><small>" + (n ? "Можно нажать: " + many(n, "точка", "точки", "точек") : "Только осмотреться") + "</small></span></button></li>";
+  }
+  if (floors.length > 1) {
+    list.outerHTML = floors.map(function (f) {
+      return '<h3 class="wk-fh">' + esc(f.name) + '</h3><ul class="wk-pts">' + onFloor(f.id).map(row).join("") + "</ul>";
+    }).join("");
+    list = d.querySelector(".wk-list");
+  } else list.innerHTML = W.points.map(row).join("");
 
   setTimeout(seen, 9000);
   load(W.start || W.points[0].id, null);

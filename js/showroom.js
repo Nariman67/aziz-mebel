@@ -864,7 +864,7 @@ function sprite(scale, color) {
 }
 function lampKaskad(mB, mC) {
   const g = new THREE.Group(), dm = new THREE.Object3D(), spark = [];
-  const rings = [[0.46, 0], [0.37, -0.13], [0.27, -0.25], [0.16, -0.36]];
+  const rings = [[0.46, 0], [0.33, -0.15], [0.2, -0.3]];
   const cg = new THREE.OctahedronGeometry(0.02, 0); cg.scale(1, 3.4, 1);
   let total = 0; rings.forEach((r) => { total += Math.round((Math.PI * 2 * r[0]) / 0.026); });
   const cr = new THREE.InstancedMesh(cg, mC, total); let ci = 0;
@@ -872,7 +872,7 @@ function lampKaskad(mB, mC) {
     const ring = mesh(new THREE.TorusGeometry(Rr, 0.006, 8, 72), mB, false); ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring);
     const cnt = Math.round((Math.PI * 2 * Rr) / 0.026);
     for (let i = 0; i < cnt; i++) {
-      const a = (i / cnt) * Math.PI * 2, drop = 0.07 + (i % 2) * 0.035 + (ri === 3 ? 0.05 : 0);
+      const a = (i / cnt) * Math.PI * 2, drop = 0.08 + (i % 2) * 0.035 + (ri === 2 ? 0.05 : 0);
       dm.position.set(Math.cos(a) * Rr, y - drop, Math.sin(a) * Rr); dm.rotation.set(0, a + rnd() * 0.6, 0);
       dm.updateMatrix(); cr.setMatrixAt(ci++, dm.matrix);
       if (i % 2 === 0) spark.push(dm.position.clone().setY(y - drop - 0.04));
@@ -888,29 +888,27 @@ function lampKaskad(mB, mC) {
   g.userData.glows = [at(sprite(2.4, 0xffc07a), 0, -0.2, 0)]; g.add(g.userData.glows[0]);
   return g;
 }
-function lampPetals(mB, mP) {
-  const g = new THREE.Group(), dm = new THREE.Object3D();
-  const down = new THREE.SphereGeometry(1, 18, 10); down.scale(0.05, 0.13, 0.009); down.translate(0, -0.12, 0);
-  const up = down.clone(); up.rotateZ(Math.PI);
-  const tiers = [[0.47, 0.02, 40, up, 0.5], [0.42, -0.06, 36, down, -0.42], [0.31, -0.22, 26, down, -0.3], [0.18, -0.36, 15, down, -0.18]];
-  tiers.forEach(([Rr, y, n, geo, tilt]) => {
-    const im = new THREE.InstancedMesh(geo, mP, n);
+/* люстра «Шары»: белые матовые шары на латунных рожках, как в салоне */
+function lampGlobes(mB, mG) {
+  const g = new THREE.Group();
+  g.userData.glows = [];
+  const hub = mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.12, 24), mB); hub.position.y = -0.04; g.add(hub);
+  const ball = new THREE.SphereGeometry(0.085, 32, 20), cupG = new THREE.CylinderGeometry(0.03, 0.022, 0.035, 20);
+  [[7, 0.38, -0.08, 0.05, 0], [5, 0.2, 0.0, 0.12, 0.45]].forEach(([n, r, y0, rise, ph]) => {
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + (y < 0 ? 0.08 : 0);
-      dm.position.set(Math.cos(a) * Rr, y, Math.sin(a) * Rr);
-      dm.rotation.set(tilt + (rnd() - 0.5) * 0.1, Math.PI / 2 - a, (rnd() - 0.5) * 0.12, "YXZ");
-      dm.updateMatrix(); im.setMatrixAt(i, dm.matrix);
+      const a = (i / n) * Math.PI * 2 + ph, c = Math.cos(a), s = Math.sin(a);
+      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(c * 0.03, y0, s * 0.03), new THREE.Vector3(c * r * 0.7, y0 - 0.07, s * r * 0.7), new THREE.Vector3(c * r, y0 + rise, s * r));
+      g.add(mesh(new THREE.TubeGeometry(curve, 20, 0.006, 8, false), mB, false));
+      const end = curve.getPoint(1);
+      const cup = mesh(cupG, mB); cup.position.set(end.x, end.y + 0.015, end.z); g.add(cup);
+      const b = mesh(ball, mG); b.position.set(end.x, end.y + 0.1, end.z); g.add(b);
+      const sp = sprite(0.36, 0xffe2b0); sp.position.copy(b.position); g.add(sp); g.userData.glows.push(sp);
     }
-    im.castShadow = true; g.add(im);
-    const ring = mesh(new THREE.TorusGeometry(Rr, 0.005, 8, 72), mB, false); ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring);
   });
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2, sp = mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.42, 6), mB, false);
-    sp.rotation.z = Math.PI / 2; sp.rotation.y = -a; sp.position.set(Math.cos(a) * 0.21, 0.02, Math.sin(a) * 0.21); g.add(sp);
-  }
-  const hub = mesh(new THREE.SphereGeometry(0.06, 24, 16), mB); hub.position.y = 0.01; g.add(hub);
-  g.userData.top = 0.06;
-  g.userData.glows = [at(sprite(2.2, 0xffd7a0), 0, -0.15, 0)]; g.add(g.userData.glows[0]);
+  const bc = mesh(cupG, mB); bc.rotation.x = Math.PI; bc.position.y = -0.115; g.add(bc);
+  const bottom = mesh(ball, mG); bottom.position.y = -0.2; g.add(bottom);
+  const c = sprite(2.2, 0xffd7a0); c.position.y = -0.06; g.add(c); g.userData.glows.push(c);
+  g.userData.top = 0.02;
   return g;
 }
 function lampHoop(mB, mC, mK) {
@@ -948,13 +946,13 @@ function lampHoop(mB, mC, mK) {
 function buildLights(def) {
   const M = base(def), G = M.group, Y = 1.95, TOPY = 2.75;
   const mB = brass(), mC = crystalM(), mK = std({ color: 0x1b1a1e, metalness: 0.7, roughness: 0.3 });
-  const mP = std({ color: 0xe9e3da, roughness: 0.42, transparent: true, opacity: 0.9, emissive: 0xffd39a, emissiveIntensity: 0, side: THREE.DoubleSide });
+  const mG = std({ color: 0xf3efe8, roughness: 0.32, emissive: 0xffe3b8, emissiveIntensity: 0 });
   const canopy = mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 40), mB); canopy.position.y = TOPY; G.add(canopy);
   const rod = mesh(new THREE.CylinderGeometry(0.006, 0.006, 1, 8), mB, false); G.add(rod);
   const pivot = new THREE.Group(); pivot.position.y = Y; G.add(pivot);
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({ map: glowTex(), color: 0xffb46b, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
   pool.rotation.x = -Math.PI / 2; pool.position.y = 0.003; G.add(pool);
-  const makers = { kaskad: () => lampKaskad(mB, mC), lepestki: () => lampPetals(mB, mP), obruch: () => lampHoop(mB, mC, mK) };
+  const makers = { kaskad: () => lampKaskad(mB, mC), shary: () => lampGlobes(mB, mG), obruch: () => lampHoop(mB, mC, mK) };
   const lamps = {};
   let cur = null, L = 1;
   function show(k) {
@@ -971,7 +969,7 @@ function buildLights(def) {
     L = e;
     bulb.position.set(0, Y - 0.2, 0);
     bulb.intensity = on ? 9 * e : 0; pool.material.opacity = 0.34 * e;
-    mC.emissiveIntensity = 0.2 * e; mP.emissiveIntensity = 0.32 * e;
+    mC.emissiveIntensity = 0.2 * e; mG.emissiveIntensity = 0.55 * e;
     if (cur) { cur.userData.glows.forEach((s) => { s.material.opacity = 0.8 * e; }); if (cur.userData.bulb) cur.userData.bulb.color.setRGB(1, 0.85, 0.6).multiplyScalar(2 * e); }
   });
   [canopy, rod].forEach((o) => { o.userData.mv = lit; });
@@ -986,7 +984,7 @@ function buildLights(def) {
   hs(M, lit, 0, -0.62, 0);
   M.hs[0].obj = pivot;
   M.opts = [
-    { id: "v", t: "Модель", items: [{ k: "kaskad", t: "Каскад", txt: 1, id: "lyustra-kaskad" }, { k: "lepestki", t: "Лепестки", txt: 1, id: "lyustra-lepestki" }, { k: "obruch", t: "Обруч", txt: 1, id: "lyustra-zoloto" }], cur: "kaskad", apply: (f) => show(f.k) },
+    { id: "v", t: "Модель", items: [{ k: "kaskad", t: "Три кольца", txt: 1, id: "lyustra-kaskad" }, { k: "shary", t: "Шары", txt: 1, id: "lyustra-shary" }, { k: "obruch", t: "Обруч", txt: 1, id: "lyustra-zoloto" }], cur: "kaskad", apply: (f) => show(f.k) },
   ];
   M.chips = ["light"];
   M.price = () => ({ p: 0, sub: "наличие и цену подскажет менеджер" });
@@ -1005,9 +1003,9 @@ const MODELS = [
   { id: "tv", n: "03", short: "ТВ-зона", name: "Шкаф с ТВ-зоной", plain: "Шкаф с ТВ-зоной", word: "Гостиная", kick: "Гостиные · на заказ", dims: [3600, 2600, 600],
     text: "Светлые фасады, ниша и ящики под орех, ручки под латунь.", photo: "tv", img: "img/tv-1-480.webp", want: "Хочу такой", tip: "нажмите на дверцу или ящик", build: buildTV },
   { id: "stol", n: "04", short: "Стол", name: "Стол и стулья", plain: "Стол «Американский орех» и стулья", word: "Столовая", kick: "Столы и стулья · в салоне", dims: [1300, 850, 760], dimsNote: "раскладывается до 1 600",
-    text: "Стол из американского ореха раскладывается со 130 до 160 см. Стулья с ореховыми ножками.", photo: "stol-oreh", img: "img/stol-2-480.webp", want: "Хочу комплект", tip: "нажмите на стол, чтобы разложить", build: buildDining },
+    text: "Стол из американского ореха раскладывается со 130 до 160 см. Стулья в белом букле на ореховых ножках.", photo: "stol-oreh", img: "img/f-b016-480.webp", want: "Хочу комплект", tip: "нажмите на стол, чтобы разложить", build: buildDining },
   { id: "svet", n: "05", short: "Люстры", name: "Люстры из салона", plain: "Люстра", word: "Свет", kick: "Свет · висят в салоне", dims: null,
-    text: "Три люстры, которые висят в салоне. Включите свет и посмотрите, как играет хрусталь.", photo: "lyustra-kaskad", img: "img/lyustra-kaskad-1-480.webp", want: "Хочу эту люстру", tip: "нажмите на люстру", build: buildLights },
+    text: "Три люстры, которые висят в салоне. Включите свет и посмотрите, как играет хрусталь.", photo: "lyustra-kaskad", img: "img/p-lyustra-kaskad-480.webp", want: "Хочу эту люстру", tip: "нажмите на люстру", build: buildLights },
 ];
 
 /* ================= подиум ================= */

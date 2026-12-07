@@ -845,6 +845,23 @@ body.lock{overflow:hidden}
 .spin-h .rot{width:20px;height:20px}
 .spin.used .spin-h{opacity:0}
 @keyframes pvup{from{opacity:0;transform:translateY(12px)}}
+/* 3D: вырезанная вещь поворачивается пальцем, мышью или наклоном телефона */
+.v3{position:relative;flex:0 0 100%;width:100%;height:100%;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always;background:radial-gradient(ellipse at 50% 42%,#F7EFE4 0%,#ECE0CF 62%,#E0D0BA 100%);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.v3.dark{background:radial-gradient(ellipse at 50% 40%,#2E2538 0%,#16121C 58%,#0B090F 100%)}
+.v3.grab{cursor:grabbing}
+.v3 canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;touch-action:pan-y}
+.pv-track .v3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .5s;animation:none;pointer-events:none}.v3 .spin-h,.v3-t{z-index:2}
+.v3.ready img{opacity:0}
+.v3.used .spin-h{opacity:0}
+.v3 .spin-h{bottom:52px}
+.v3.dark .spin-h{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.v3-t{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:20px;background:rgba(15,13,32,.72);color:#fff;font-size:14px;font-weight:600}
+.v3-t[aria-pressed=true]{background:var(--gold);color:#16121C}
+.v3-t svg{width:18px;height:18px}
+.pv.in .v3{animation:fadein .5s both}
+.card-im.cut{background:linear-gradient(#F3EADD,#E6D8C4)}
+.card-im.cut.dark{background:radial-gradient(ellipse at 50% 40%,#2A2233,#0E0B13)}
+.card-im.cut img{object-fit:cover}
 
 /* ===== прогулка по салону ===== */
 .walk{position:relative;height:min(78vh,780px);min-height:420px;background:#09070D;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -902,6 +919,8 @@ html.wk-lock,html.wk-lock body{overflow:hidden}
 .wk-pts b{display:block;font-size:16px;font-weight:600;line-height:1.3}
 .wk-pts small{display:block;font-size:14px;color:var(--mute)}
 .wk-pts [aria-current]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.wk-fh{margin:22px 0 12px;font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.wk-list h2+.wk-fh{margin-top:0}
 @media(hover:hover){.wk-pts button:hover{border-color:var(--gold)}}
 .wk-cta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 40px;margin-top:clamp(40px,5vw,76px);margin-bottom:clamp(50px,6vw,100px);padding-top:clamp(28px,3.5vw,44px);border-top:1px solid var(--line2)}
 .wk-cta h2{font-size:clamp(26px,2.8vw,38px)}
@@ -925,7 +944,7 @@ html.wk-lock,html.wk-lock body{overflow:hidden}
   .pv-i{overflow:visible;padding:22px 18px calc(28px + env(safe-area-inset-bottom,0px))}
   .pv .btns .btn{flex:1 1 100%}
   .walk{height:calc(100svh - 196px);min-height:360px;max-height:660px}
-  .wk-where{top:10px;padding:7px 13px;font-size:14px}
+  .wk-where{top:10px;max-width:calc(100% - 2 * var(--x) - 164px);flex-wrap:wrap;row-gap:0;padding:7px 13px;font-size:14px}
   .wk-where span{font-size:13px}
   .wk-btns{top:10px}
   .wk-b{width:44px;padding:0;justify-content:center}
@@ -953,6 +972,8 @@ html.wk-lock,html.wk-lock body{overflow:hidden}
 .wk-vid{margin-top:clamp(40px,5vw,76px)}
 .wk-vid h2{font-size:clamp(26px,2.8vw,38px)}
 .wk-vid p{margin-top:8px;color:var(--mute)}
+.wk-vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(14px,2vw,24px)}
+.wk-vids figcaption{margin-top:8px;font-size:15px;color:var(--mute)}
 .wk-video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin-top:clamp(16px,2vw,24px);background:#0A080E;border-radius:14px;object-fit:cover;border:1px solid var(--line)}
 
 /* ---------- 3D-шоурум (3d.html): сцена во весь экран, модели слева, цвета снизу, цена справа ---------- */

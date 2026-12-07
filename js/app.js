@@ -10,9 +10,9 @@
   function pretty(p) { return "+7 " + p.slice(1, 4) + " " + p.slice(4, 7) + "-" + p.slice(7, 9) + "-" + p.slice(9); }
 
   /* ---------- телефон из настроек ---------- */
-  all('a[href="tel:+79288779000"]').forEach(function (a) {
+  all('a[href="tel:+79896660624"]').forEach(function (a) {
     a.href = "tel:+" + C.phone;
-    if (/^\+7 928/.test(a.textContent.trim())) a.textContent = pretty(C.phone);
+    if (/^\+7 989/.test(a.textContent.trim())) a.textContent = pretty(C.phone);
   });
 
   /* ---------- шапка и меню ---------- */

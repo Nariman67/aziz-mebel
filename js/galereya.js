@@ -9,9 +9,10 @@
   G.cats.forEach(function (c) { cats[c.id] = c; });
   var photos = G.photos.map(function (p) {
     var c = p[0].split("-")[0];
-    return { id: p[0], c: c, w: p[1], h: p[2], max: p[3] };
+    return { id: p[0], c: c, w: p[1], h: p[2], max: p[3], src: p[4] };
   }).filter(function (p) { return cats[p.c]; });
-  function pic(p, w) { return "img/g-" + p.id + "-" + w + ".webp"; }
+  /* живые фото из салона лежат как img/f-<номер>-480|800|1200.webp */
+  function pic(p, w) { return p.src ? "img/" + p.src + "-" + Math.min(w, 1200) + ".webp" : "img/g-" + p.id + "-" + w + ".webp"; }
   /* люстры и столы продаются готовыми, остальное делаем под размеры */
   var ASK = { sve: "Хочу такую", sto: "Хочу такие же", sal: "Хочу такую же" };
   function ask(p) { return ASK[p.c] || "Хочу похожую"; }
@@ -41,7 +42,7 @@
       var c = cats[p.c];
       return '<button type="button" class="gp" data-i="' + i + '" aria-label="' + c.one + ': открыть фото">' +
         '<img src="' + pic(p, 480) + '" srcset="' + pic(p, 480) + " 480w, " + pic(p, 800) + ' 800w" sizes="(max-width:600px) 48vw, (max-width:960px) 31vw, 24vw"' +
-        ' width="' + p.w + '" height="' + p.h + '" loading="' + (i < 8 ? "eager" : "lazy") + '" alt="' + c.one + ', работа салона Aziz"></button>';
+        ' width="' + p.w + '" height="' + p.h + '" loading="' + (i < 8 ? "eager" : "lazy") + '" alt="' + c.one + (p.src ? ", в салоне Aziz в Каспийске" : ", работа салона Aziz") + '"></button>';
     }).join("");
     grid.classList.remove("in"); void grid.offsetWidth; grid.classList.add("in");
   }

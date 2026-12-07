@@ -35,16 +35,17 @@
 
   var ROT = '<svg class="rot" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">' +
     '<ellipse cx="12" cy="12" rx="9" ry="3.600"/><path d="M15.500 6.200l2.300 2.200-2.300 2"/><path d="M12 3v3M12 18v3"/></g></svg>';
-  function spins(it) { return !!(it.frames || (it.spin && it.photos.length > 1)); }
+  function spins(it) { return !it.d3 && !!(it.frames || (it.spin && it.photos.length > 1)); }
   function card(it, i) {
     var p = it.photos[0], n = it.photos.length;
-    if (spins(it)) n = 0;
+    if (spins(it) || it.d3) n = 0;
     return '<article class="card" style="--i:' + i + '">' +
       '<a class="card-a" href="#p-' + esc(it.id) + '" data-pid="' + esc(it.id) + '">' +
-      '<span class="card-im"><img src="' + pic(p, 480) + '" srcset="' + pic(p, 480) + ' 480w, ' + pic(p, 800) + ' 800w" ' +
+      '<span class="card-im' + (it.d3 ? " cut" + (it.dark ? " dark" : "") : "") + '"><img src="' + pic(p, 480) + '" srcset="' + pic(p, 480) + ' 480w, ' + pic(p, 800) + ' 800w" ' +
       'sizes="(max-width:760px) 46vw, (max-width:1180px) 31vw, 330px" width="600" height="800" loading="lazy" alt="' + esc(it.name) + '"' +
       (it.pos ? ' style="object-position:' + esc(it.pos) + '"' : "") + '>' +
       (n > 1 ? '<span class="card-n">' + n + " фото</span>" : "") +
+      (it.d3 ? '<span class="card-n spin-b">' + ROT + "3D</span>" : "") +
       (spins(it) ? '<span class="card-n spin-b">' + ROT + "Покрутить</span>" : "") + "</span>" +
       '<span class="card-s ' + esc(it.status) + '">' + (ST[it.status] || "") + "</span>" +
       "<h3>" + esc(it.name) + "</h3>" +
@@ -185,12 +186,42 @@
     pv.querySelector('[data-pv="-1"]').disabled = i <= 0;
     pv.querySelector('[data-pv="1"]').disabled = i >= n - 1;
   }
+  /* ---------- 3D: модуль с three.js грузится, только когда открыли вещь с 3D ---------- */
+  var v3 = null, v3mod = null;
+  var TILT = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></g></svg>';
+  var touch = window.matchMedia && matchMedia("(pointer:coarse)").matches && "DeviceOrientationEvent" in window;
+  function kill3d() { if (v3) { v3.kill(); v3 = null; } }
+  function load3d(el, x) {
+    var gl = false;
+    try { var c = d.createElement("canvas"); gl = !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { /* нет WebGL */ }
+    if (!gl) { el.classList.add("v3-no"); return; }
+    if (!v3mod) {
+      try { v3mod = new Function("u", "return import(u)")(new URL("js/view3d.js", d.baseURI).href); }
+      catch (e) { v3mod = Promise.reject(e); }
+    }
+    v3mod.then(function (m) {
+      if (it !== x || !el.isConnected) return;
+      kill3d();
+      v3 = m.mount(el, "img/3d/" + x.d3 + "-c.webp", "img/3d/" + x.d3 + "-d.webp", { dark: !!x.dark, hang: !!x.hang });
+      var b = el.querySelector(".v3-t");
+      if (b) b.addEventListener("click", function () { if (v3 && v3.tilt) { v3.tilt(); b.setAttribute("aria-pressed", "true"); } });
+    }, function () { el.classList.add("v3-no"); });
+  }
   function fill(x) {
     it = x;
     var w = big();
     if (spin) { spin.kill(); spin = null; }
-    pv.querySelector(".pv-g").classList.toggle("studio", !!x.studio);
-    if (spins(x)) {
+    kill3d();
+    pv.querySelector(".pv-g").classList.toggle("studio", !!x.studio && !x.d3);
+    if (x.d3) {
+      track.innerHTML = '<div class="v3' + (x.dark ? " dark" : "") + '" role="img" aria-label="' + esc(x.name) + ' в 3D: потяните в сторону, чтобы повернуть">' +
+        '<img src="' + pic(x.photos[0], w) + '" alt="" draggable="false"><span class="spin-h">' + ROT + "Потяните, чтобы повернуть</span>" +
+        (touch ? '<button class="v3-t" type="button" aria-pressed="false">' + TILT + "Наклоном</button>" : "") + "</div>" +
+        x.photos.slice(1).map(function (p, i) {
+          return '<img src="' + pic(p, w) + '" alt="' + esc(x.name) + ", фото " + (i + 1) + '" loading="lazy">';
+        }).join("");
+      load3d(track.firstChild, x);
+    } else if (spins(x)) {
       var list = x.frames ? Array.apply(null, Array(x.frames.n)).map(function (_, i) { return x.frames.k + "-s" + (i < 9 ? "0" : "") + (i + 1); }) : x.photos;
       track.innerHTML = '<div class="spin' + (x.frames ? " fr" : "") + '" role="img" aria-label="' + esc(x.name) + ': потяните в сторону, чтобы покрутить">' +
         '<div class="spin-st">' + list.map(function (p, i) {
@@ -242,6 +273,7 @@
   }
   pv.addEventListener("close", function () {
     if (spin) { spin.kill(); spin = null; track.innerHTML = ""; }
+    if (v3) { kill3d(); track.innerHTML = ""; }
     if (byPop) { byPop = false; return; }
     if (/^#p-/.test(location.hash)) {
       if (pushed) { pushed = false; history.back(); }
