@@ -144,6 +144,21 @@
     });
     total();
   }
+  /* рассрочка и доставка: текст из config.js, чтобы менять в одном месте */
+  all("[data-perk]").forEach(function (el) { var v = (C.perks || {})[el.dataset.perk]; if (v) el.textContent = v; });
+  /* полоса товаров: стрелки листают на ширину полосы */
+  all("[data-scroll]").forEach(function (b) {
+    var box = $(b.getAttribute("aria-controls")); if (!box) return;
+    var upd = function () {
+      var max = box.scrollWidth - box.clientWidth - 2;
+      all('[aria-controls="' + box.id + '"]').forEach(function (x) { x.disabled = +x.dataset.scroll < 0 ? box.scrollLeft <= 2 : box.scrollLeft >= max; });
+    };
+    b.addEventListener("click", function () {
+      var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      box.scrollBy({ left: +b.dataset.scroll * box.clientWidth * 0.8, behavior: calm ? "auto" : "smooth" });
+    });
+    box.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd); upd();
+  });
   all("[data-rate]").forEach(function (el) {
     el.textContent = C.showPrices ? "от " + fmt(C.rates[el.dataset.rate]) + "\u00a0₽ за метр" : "цену считаем под ваш размер";
   });
@@ -190,6 +205,7 @@
   }
   $("req").addEventListener("input", links);
   function go(text) {
+    goal("whatsapp");
     if (framed) {
       var a = d.createElement("a");
       a.href = wa(text); a.target = "_blank"; a.rel = "noopener";
@@ -266,7 +282,7 @@
     bar.addEventListener("click", function (e) { if (e.target.closest("a")) barOpen(false); });
     d.addEventListener("click", function (e) { if (!bar.contains(e.target)) barOpen(false); });
     d.addEventListener("keydown", function (e) { if (e.key === "Escape") barOpen(false); });
-    var spots = all(".hero-s, .foot, #kontakty"), seen = [];
+    var spots = all(".hero-s, .shero .btns, .foot, #kontakty"), seen = [];
     if (window.IntersectionObserver && spots.length) {
       var bio = new IntersectionObserver(function (es) {
         es.forEach(function (e) { var i = seen.indexOf(e.target); if (e.isIntersecting && i < 0) seen.push(e.target); if (!e.isIntersecting && i >= 0) seen.splice(i, 1); });
@@ -274,6 +290,31 @@
         if (seen.length) barOpen(false);
       });
       spots.forEach(function (el) { bio.observe(el); });
+    }
+  }
+
+  /* ---------- Яндекс Метрика: номер счётчика в config.js. Цели: whatsapp, call (звонок), route (маршрут) ---------- */
+  function goal(name) { try { if (window.ym && METRIKA) window.ym(METRIKA, "reachGoal", name); } catch (e) { /* без статистики */ } }
+  var METRIKA = /^\d+$/.test(C.metrika || "") ? +C.metrika : 0;
+  if (METRIKA) {
+    window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
+    window.ym.l = +new Date();
+    var ms = d.createElement("script"); ms.async = true; ms.src = "https://mc.yandex.ru/metrika/tag.js"; d.head.appendChild(ms);
+    window.ym(METRIKA, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+    d.addEventListener("click", function (e) {
+      var a = e.target.closest("a[href]"); if (!a) return;
+      var h = a.getAttribute("href");
+      if (/^tel:/.test(h)) goal("call");
+      else if (/2gis\.|yandex\.ru\/maps/.test(h)) goal("route");
+    }, true);
+    /* о cookies говорим один раз */
+    var seenCk = false; try { seenCk = localStorage.getItem("aziz-ck") === "1"; } catch (e) { seenCk = true; }
+    if (!seenCk) {
+      var ck = d.createElement("div");
+      ck.className = "ck"; ck.setAttribute("role", "region"); ck.setAttribute("aria-label", "Cookies");
+      ck.innerHTML = '<p>Сайт считает посещения через Яндекс Метрику (cookies). <a href="privacy.html">Подробнее</a></p><button type="button" class="btn line">Понятно</button>';
+      ck.querySelector("button").addEventListener("click", function () { try { localStorage.setItem("aziz-ck", "1"); } catch (e) { /* приватный режим */ } ck.remove(); });
+      d.body.appendChild(ck);
     }
   }
 

@@ -14,17 +14,6 @@
   var CAT = window.AZIZ_CATALOG;
   function catItem(k) { return CAT ? CAT.items.filter(function (x) { return x.id === k; })[0] : null; }
 
-  /* ---------- хрусталики-огоньки на фоне ---------- */
-  if (!calm) {
-    var sky = d.createElement("div");
-    sky.className = "sky"; sky.setAttribute("aria-hidden", "true");
-    sky.innerHTML = [[7, 16, 9, 7, 0], [21, 66, 6, 9, 2.5], [36, 8, 7, 8, 4], [55, 80, 11, 7.5, 1.2], [69, 22, 7, 9, 3.4],
-      [84, 57, 9, 8, 0.6], [93, 12, 6, 10, 5], [12, 90, 8, 8.5, 2], [47, 40, 5, 11, 6]].map(function (p) {
-      return '<i style="left:' + p[0] + "%;top:" + p[1] + "%;--s:" + p[2] + "px;--t:" + p[3] + "s;--d:" + p[4] + 's"></i>';
-    }).join("");
-    d.body.appendChild(sky);
-  }
-
   /* ---------- избранное и корзина: общие для всех страниц ---------- */
   /* избранное: [{k, t}], корзина: [{k, t, p (цена за штуку, 0 = по запросу), q, img, note, ap (примерная)}] */
   function nameOf(k) {
@@ -39,7 +28,7 @@
   function hrefOf(k) {
     if (work(k)) return "#raboty";
     if (catItem(k)) return "catalog.html#p-" + k;
-    if (/^(oreh|sery|mdf|salon|tv|devochka|belaya|baget|spalnya)/.test(k)) return "index.html#raboty";
+    if (/^(oreh|sery|mdf|salon|tv|devochka|belaya|baget|spalnya)/.test(k)) return "na-zakaz.html#raboty";
     return "";
   }
   /* ссылка с фото для сообщения: товар каталога, стол из комплекта или работа */
@@ -471,7 +460,7 @@
     mark.forEach(function (el) { mo.observe(el); });
   }
   if (!calm && window.IntersectionObserver) {
-    var els = all(".sec .head, .grid .work, .item, .set, .mat li, .steps ol li, .steps-b > *, .rq, .rv-live, .qa details, .cph, .place, .quiz-in > *, .tip-t, .tip-art, .card, .otile, .deal-t, .deal-l li, .wk-pts li, .wk-cta > *");
+    var els = all(".sec .head, .grid .work, .item, .set, .mat li, .steps ol li, .steps-b > *, .rq, .rv-live, .qa details, .cph, .place, .quiz-in > *, .tip-t, .tip-art, .card, .otile, .deal-t, .deal-l li, .wk-pts li, .wk-cta > *, .rz-t, .pk > *, .kit-im");
     var io = new IntersectionObserver(function (en) {
       en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
     }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });

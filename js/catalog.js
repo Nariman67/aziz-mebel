@@ -24,7 +24,15 @@
     if (it.rate) return "Цена под ваш размер";
     return "Цена по запросу";
   }
-  function items(sec) { return CAT.items.filter(function (it) { return it.sec === sec; }); }
+  /* в разделе сначала вещи с ценой: человек сразу видит, сколько стоит */
+  function items(sec) {
+    return CAT.items.map(function (it, i) { return [it, i]; }).filter(function (p) { return p[0].sec === sec; })
+      .sort(function (a, b) { return (a[0].price ? 0 : 1) - (b[0].price ? 0 : 1) || a[1] - b[1]; })
+      .map(function (p) { return p[0]; });
+  }
+  /* рассрочка и доставка из настроек: строка под ценой в окне товара */
+  var PK = C.perks || {};
+  var PERKS = [PK.installment, PK.delivery].filter(Boolean);
   /* нет маленькой или большой картинки: берём среднюю */
   d.addEventListener("error", function (e) {
     var im = e.target;
@@ -40,7 +48,7 @@
     var p = it.photos[0], n = it.photos.length;
     if (spins(it) || it.d3) n = 0;
     return '<article class="card" style="--i:' + i + '">' +
-      '<a class="card-a" href="#p-' + esc(it.id) + '" data-pid="' + esc(it.id) + '">' +
+      '<a class="card-a" href="t/' + esc(it.id) + '.html" data-pid="' + esc(it.id) + '">' +
       '<span class="card-im' + (it.d3 ? " cut" + (it.dark ? " dark" : "") : "") + '"><img src="' + pic(p, 480) + '" srcset="' + pic(p, 480) + ' 480w, ' + pic(p, 800) + ' 800w" ' +
       'sizes="(max-width:760px) 46vw, (max-width:1180px) 31vw, 330px" width="600" height="600" loading="lazy" alt="' + esc(it.name) + '"' +
       (it.pos ? ' style="object-position:' + esc(it.pos) + '"' : "") + '>' +
@@ -240,6 +248,12 @@
     $("pv-z").textContent = x.size || ""; $("pv-z").hidden = !x.size;
     $("pv-t").textContent = x.text || ""; $("pv-t").hidden = !x.text;
     $("pv-p").textContent = price(x);
+    var k = $("pv-k");
+    if (!k && PERKS.length) {
+      k = d.createElement("ul"); k.id = "pv-k"; k.className = "pv-k";
+      k.innerHTML = PERKS.map(function (t) { return '<li><svg aria-hidden="true"><use href="#i-check"/></svg>' + esc(t) + "</li>"; }).join("");
+      $("pv-p").insertAdjacentElement("afterend", k);
+    }
     $("pv-o").hidden = x.status !== "order" && !x.rate;
     var f = $("pv-fav"); f.dataset.fav = x.id; f.dataset.t = x.name;
     var c = $("pv-cart");
@@ -289,6 +303,7 @@
   d.addEventListener("click", function (e) {
     var a = e.target.closest("[data-pid]");
     if (!a || !byId[a.dataset.pid]) return;
+    if (a.tagName === "A" && (e.ctrlKey || e.metaKey || e.shiftKey)) return;  /* открыть в новой вкладке: страница товара */
     e.preventDefault();
     open(a.dataset.pid, pv.open ? "replace" : "push");
   });
