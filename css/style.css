@@ -1135,14 +1135,14 @@ html.wk-lock,html.wk-lock body{overflow:hidden}
 .shero{position:relative;isolation:isolate;display:flex;align-items:flex-end;height:min(calc(100svh - 70px),1040px);min-height:560px;overflow:hidden;background:#0B0907}
 .sh-sl{position:absolute;inset:0;z-index:-2;overflow:hidden}
 .sh-sl picture{position:absolute;inset:0}
-.sh-sl img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:50% 35%;animation:shkb 21s ease-in-out infinite alternate;will-change:transform}
+.sh-sl img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 74%;transform-origin:62% 70%;animation:shkb 21s ease-in-out infinite alternate;will-change:transform}
 .sh-sl picture:nth-child(2){opacity:0;animation:sh2 21s linear infinite}
 .sh-sl picture:nth-child(3){opacity:0;animation:sh3 21s linear infinite}
 @keyframes sh2{0%,28%{opacity:0}34%,70%{opacity:1}72%,100%{opacity:0}}
 @keyframes sh3{0%,61%{opacity:0}67%,94%{opacity:1}100%{opacity:0}}
 @keyframes shkb{from{transform:scale(1.02)}to{transform:scale(1.12) translate3d(-1.5%,1%,0)}}
 .shero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(to top,rgba(12,10,8,.95) 0%,rgba(12,10,8,.62) 34%,rgba(12,10,8,.12) 68%,rgba(12,10,8,.25) 100%),linear-gradient(to right,rgba(12,10,8,.6),rgba(12,10,8,0) 62%)}
+  background:linear-gradient(to top,rgba(12,10,8,.9) 0%,rgba(12,10,8,.5) 30%,rgba(12,10,8,.08) 64%,rgba(12,10,8,.25) 100%),linear-gradient(to right,rgba(12,10,8,.72),rgba(12,10,8,.3) 42%,rgba(12,10,8,0) 66%)}
 .sh-in{width:100%;padding-bottom:clamp(36px,7vh,88px)}
 .sh-k{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-bottom:18px;font-size:15px;color:#E6DED2;animation:up .9s .05s cubic-bezier(.2,.7,.2,1) both}
 .sh-k .state{color:#E6DED2}
