@@ -116,9 +116,12 @@
 
   /* ---------- комплект стол и стулья ---------- */
   var qty = 6, hasSet = !!$("set");
+  /* фото товара: своё (img) или из каталога (pid) */
+  function key(x) { return x.img || (x.pid ? "k-" + x.pid : ""); }
   function radios(box, name, list) {
     $(box).insertAdjacentHTML("beforeend", list.map(function (x, i) {
-      return '<label><input type="radio" name="' + name + '" value="' + x.id + '"' + (i ? "" : " checked") + '><span></span><b></b></label>';
+      var k = key(x), th = k ? '<img class="set-th" src="img/' + k + '-120.webp" width="54" height="54" alt="" loading="lazy">' : "";
+      return '<label><input type="radio" name="' + name + '" value="' + x.id + '"' + (i ? "" : " checked") + '>' + th + '<span></span><b></b></label>';
     }).join(""));
     all("label", $(box)).forEach(function (l, i) {
       var p = list[i].name.split(", "), sp = l.querySelector("span"); sp.textContent = p.shift();
@@ -135,9 +138,36 @@
     $("qty").textContent = qty; $("set-sum").textContent = fmt(sum) + "\u00a0₽";
     return { t: t, c: c, sum: sum };
   }
+  /* большое фото слева: показывает то, что выбрали последним, плавно сменяясь */
+  var kim = $("kit-im");
+  function show(x, what) {
+    if (!kim) return;
+    var k = key(x), cap = kim.querySelector("figcaption"), name = x.name.split(", ")[0];
+    cap.innerHTML = "<small></small><span></span><b></b>";
+    cap.querySelector("small").textContent = what; cap.querySelector("span").textContent = name;
+    cap.querySelector("b").textContent = fmt(x.price) + "\u00a0₽" + (what === "Стулья" ? " за штуку" : "");
+    if (!k) return;
+    var olds = all("img", kim), src = "img/" + k + "-800.webp";
+    if (olds.length && olds[olds.length - 1].getAttribute("src") === src) return;
+    var im = new Image();
+    im.className = "nw"; im.alt = name; im.width = 800; im.height = 800; im.decoding = "async";
+    im.srcset = "img/" + k + "-480.webp 480w, " + src + " 800w" + (x.img ? "" : ", img/" + k + "-1200.webp 1200w");
+    im.sizes = "(max-width:900px) 92vw, 60vw"; im.src = src;
+    var go = function () {
+      kim.insertBefore(im, cap);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { im.classList.remove("nw"); }); });
+      setTimeout(function () { olds.forEach(function (o) { if (o.parentNode) o.remove(); }); }, 600);
+    };
+    if (im.decode) im.decode().then(go, go); else im.onload = go;
+  }
   if (hasSet) {
     radios("set-table", "tb", C.tables); radios("set-chair", "ch", C.chairs);
-    $("set").addEventListener("change", total);
+    $("set").addEventListener("change", function (e) {
+      total();
+      if (e.target.name === "tb") show(pick(C.tables, "tb"), "Стол");
+      else if (e.target.name === "ch") show(pick(C.chairs, "ch"), "Стулья");
+    });
+    show(pick(C.tables, "tb"), "Стол");
     $("set").addEventListener("submit", function (e) { e.preventDefault(); });
     all("[data-q]").forEach(function (b) {
       b.addEventListener("click", function () { qty = Math.min(20, Math.max(0, qty + +b.dataset.q)); total(); });
@@ -146,17 +176,53 @@
   }
   /* рассрочка и доставка: текст из config.js, чтобы менять в одном месте */
   all("[data-perk]").forEach(function (el) { var v = (C.perks || {})[el.dataset.perk]; if (v) el.textContent = v; });
-  /* полоса товаров: стрелки листают на ширину полосы */
-  all("[data-scroll]").forEach(function (b) {
-    var box = $(b.getAttribute("aria-controls")); if (!box) return;
-    var upd = function () {
-      var max = box.scrollWidth - box.clientWidth - 2;
-      all('[aria-controls="' + box.id + '"]').forEach(function (x) { x.disabled = +x.dataset.scroll < 0 ? box.scrollLeft <= 2 : box.scrollLeft >= max; });
-    };
-    b.addEventListener("click", function () {
-      var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      box.scrollBy({ left: +b.dataset.scroll * box.clientWidth * 0.8, behavior: calm ? "auto" : "smooth" });
+  /* полоса товаров: стрелки листают на целую страницу карточек, мышью можно тянуть, пальцем листать */
+  var calm = function () { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  all(".hits").forEach(function (box) {
+    var btns = all('[aria-controls="' + box.id + '"]');
+    var step = function () { var c = box.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : box.clientWidth; };
+    var max = function () { return box.scrollWidth - box.clientWidth; };
+    var upd = function () { btns.forEach(function (x) { x.disabled = +x.dataset.scroll < 0 ? box.scrollLeft <= 4 : box.scrollLeft >= max() - 4; }); };
+    var go = function (left) { box.scrollTo({ left: Math.max(0, Math.min(max(), left)), behavior: calm() ? "auto" : "smooth" }); };
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var s = step(), n = Math.max(1, Math.round((box.clientWidth + 1) / s));
+        go((Math.round(box.scrollLeft / s) + +b.dataset.scroll * n) * s);
+      });
     });
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(box.scrollLeft + (e.key === "ArrowRight" ? 1 : -1) * step()); }
+    });
+    /* мышь: тянем ленту, отпустили — встаёт ровно по карточке; после перетаскивания клик не открывает товар */
+    var id = null, x0 = 0, s0 = 0, moved = false, lx = 0, lt = 0, v = 0, tm, rel = false, relT = 0;
+    /* докрутилась после отпускания: возвращаем привязку к карточкам и, если надо, доводим до ближайшей */
+    var fin = function () {
+      if (!rel) return; rel = false; clearTimeout(tm); box.classList.remove("drag");
+      var s = step(), r = Math.round(box.scrollLeft / s) * s;
+      if (Math.abs(box.scrollLeft - r) > 2 && box.scrollLeft < max() - 2) go(r);
+    };
+    box.addEventListener("scrollend", function () { if (Date.now() - relT > 150) fin(); });
+    box.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      fin(); id = e.pointerId; x0 = lx = e.clientX; lt = e.timeStamp; s0 = box.scrollLeft; moved = false; v = 0;
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (e.pointerId !== id) return;
+      var dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) > 6) { moved = true; clearTimeout(tm); box.classList.add("drag"); try { box.setPointerCapture(id); } catch (er) {} }
+      if (!moved) return;
+      box.scrollLeft = s0 - dx;
+      if (e.timeStamp > lt) { v = (e.clientX - lx) / (e.timeStamp - lt); lx = e.clientX; lt = e.timeStamp; }
+    });
+    var end = function (e) {
+      if (e.pointerId !== id) return; id = null;
+      if (!moved) return;
+      var s = step(), to = Math.round((box.scrollLeft - Math.max(-2, Math.min(2, v)) * 180) / s) * s;
+      go(to); rel = true; relT = Date.now(); clearTimeout(tm); tm = setTimeout(fin, 900);
+    };
+    box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+    box.addEventListener("click", function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    box.addEventListener("dragstart", function (e) { e.preventDefault(); });
     box.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd); upd();
   });
   all("[data-rate]").forEach(function (el) {
